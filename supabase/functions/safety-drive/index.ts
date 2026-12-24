@@ -1,0 +1,57 @@
+// ფაილები კომპანიის Google Drive-ში. უფლებას ყოველ ჯერზე ბაზა ამოწმებს, Drive-ის გასაღები ბრაუზერში არ გადის.
+const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
+const CID = Deno.env.get("GOOGLE_CLIENT_ID") || "", SEC = Deno.env.get("GOOGLE_CLIENT_SECRET") || "", SCOPE = "https://www.googleapis.com/auth/drive.file";
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,apikey,authorization,x-type", "Access-Control-Allow-Methods": "GET,POST" };
+const out = (s: number, b: unknown) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+class E extends Error { s: number; constructor(s: number, m: string) { super(m); this.s = s; } }
+const rpc = async (fn: string, body: unknown, auth: string, key: string) => {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${fn}`, { method: "POST", headers: { apikey: key, Authorization: auth, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new E(r.status < 500 ? r.status : 500, j.message || "სერვერის შეცდომა."); return j;
+};
+const srv = (p: unknown) => rpc("safety_drive", { p }, "Bearer " + KEY, KEY);
+const key = async () => crypto.subtle.importKey("raw", await crypto.subtle.digest("SHA-256", new TextEncoder().encode("safety-drive:" + KEY)), "AES-GCM", false, ["encrypt", "decrypt"]);
+const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u)), un = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const enc = async (t: string, co: string) => { const iv = crypto.getRandomValues(new Uint8Array(12)); return b64(iv) + "." + b64(new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(co) }, await key(), new TextEncoder().encode(t)))); };
+const dec = async (s: string, co: string) => { const [i, d] = s.split("."); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: un(i), additionalData: new TextEncoder().encode(co) }, await key(), un(d))); };
+const goog = async (p: Record<string, string>) => { const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", body: new URLSearchParams({ client_id: CID, client_secret: SEC, ...p }) }); return { ok: r.ok, j: await r.json().catch(() => ({})) }; };
+const access = async (d: { enc: string }, co: string) => {
+  const r = await goog({ grant_type: "refresh_token", refresh_token: await dec(d.enc, co) }); if (r.ok) return "Bearer " + r.j.access_token;
+  if (r.j.error === "invalid_grant") { await srv({ do: "broken", co }); throw new E(409, "Google Drive-თან კავშირი გაწყდა. კომპანიის ადმინმა თავიდან უნდა დააკავშიროს."); } throw new E(502, "Google დროებით არ პასუხობს.");
+};
+const D3 = "https://www.googleapis.com/drive/v3/files", UP = "https://www.googleapis.com/upload/drive/v3/files";
+const folder = async (at: string, name: string, parent?: string) => { const r = await fetch(D3 + "?fields=id", { method: "POST", headers: { Authorization: at, "Content-Type": "application/json" }, body: JSON.stringify({ name, mimeType: "application/vnd.google-apps.folder", ...(parent ? { parents: [parent] } : {}) }) }); if (!r.ok) throw new E(502, "Drive-ში საქაღალდე ვერ შეიქმნა."); return (await r.json()).id; };
+const create = async (at: string, meta: unknown, type: string, body: Uint8Array) => {
+  const b = "x" + crypto.randomUUID(), r = await fetch(UP + "?uploadType=multipart&fields=id", { method: "POST", headers: { Authorization: at, "Content-Type": "multipart/related; boundary=" + b }, body: new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${type}\r\n\r\n`, body, `\r\n--${b}--`]) });
+  if (!r.ok) { const t = await r.text(); throw new E(r.status === 403 ? 409 : 502, /storageQuota/.test(t) ? "Google Drive სავსეა. გაათავისუფლე ადგილი." : /notFound|File not found/.test(t) ? "საქაღალდე „safety“ Drive-დან წაშლილია. აღადგინე ურნიდან ან გათიშე და თავიდან დააკავშირე Drive." : "ფაილი Drive-ში ვერ აიტვირთა."); } return (await r.json()).id;
+};
+const TYPES = /^(image\/(png|jpeg|gif|webp)|application\/pdf)$/;
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+  try {
+    if (!CID || !SEC) throw new E(503, "Google Drive ჯერ არ არის გამართული. მიმართე მთავარ ადმინს.");
+    const auth = req.headers.get("authorization") || "", q = new URL(req.url).searchParams, check = (co: string, op: string, id = "") => rpc("safety_api", { a: "drive-check", p: { co, op, id } }, auth, ANON);
+    if (req.method === "GET") {
+      const co = q.get("co") || "", id = q.get("id") || ""; await check(co, "get", id); const d = await srv({ do: "get", co, id }); if (!d.file) throw new E(404, "ფაილი ვერ მოიძებნა.");
+      const r = await fetch(`${D3}/${encodeURIComponent(d.file.drive)}?alt=media`, { headers: { Authorization: await access(d, co) } }); if (r.status === 404) throw new E(404, "ფაილი Google Drive-ში წაშლილია ან სხვა ანგარიშშია."); if (!r.ok) throw new E(502, "ფაილი Drive-დან ვერ გაიხსნა.");
+      return new Response(r.body, { headers: { ...CORS, "Content-Type": TYPES.test(d.file.type) ? d.file.type : "application/octet-stream", "Content-Disposition": "attachment", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" } });
+    }
+    const co = q.get("co") || "";
+    if (q.has("up") || q.has("bk")) {
+      const id = q.get("up") || "", bk = q.has("bk"); if (+(req.headers.get("content-length") || 0) > 26214400) throw new E(413, "ფაილი 25 MB-ზე დიდია."); const c = await check(co, bk ? "bk" : "put", id), d = await srv({ do: "get", co }), body = new Uint8Array(await req.arrayBuffer()); if (body.length > 26214400) throw new E(413, "ფაილი 25 MB-ზე დიდია."); if (!body.length) throw new E(400, "ფაილი ცარიელია.");
+      const at = await access(d, co);
+      if (bk) { const m = new Date().toISOString().slice(0, 7), old = d.bk[m]; if (old) { const r = await fetch(`${UP}/${old}?uploadType=media`, { method: "PATCH", headers: { Authorization: at, "Content-Type": "application/json" }, body }); if (r.ok) { await srv({ do: "bk", co, month: m, drive: old }); return out(200, {}); } } await srv({ do: "bk", co, month: m, drive: await create(at, { name: `ჩანაწერების ასლი ${m}.json`, parents: [d.folder] }, "application/json", body) }); return out(200, {}); }
+      const t = TYPES.test(req.headers.get("x-type") || "") ? req.headers.get("x-type")! : "application/octet-stream", name = (q.get("name") || "file").slice(0, 190);
+      await srv({ do: "add", co, id, uid: c.uid, name, type: t, size: body.length, drive: await create(at, { name, parents: [d.folder] }, t, body) }); return out(200, { id });
+    }
+    const b = await req.json(), k = await check(String(b.co || ""), "admin");
+    if (b.a === "url") return out(200, { url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: CID, redirect_uri: String(b.redirect), response_type: "code", scope: "openid email " + SCOPE, access_type: "offline", prompt: "consent", state: String(b.state) }) });
+    if (b.a === "finish") {
+      const r = await goog({ grant_type: "authorization_code", code: String(b.code), redirect_uri: String(b.redirect) }); if (!r.ok || !r.j.refresh_token) throw new E(400, "Google-მა დაკავშირება არ დაადასტურა. სცადე თავიდან."); if (!String(r.j.scope).split(" ").includes(SCOPE)) throw new E(400, "დაკავშირებისას მონიშნე Google Drive-ის ნებართვაც.");
+      const p = r.j.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"), email = JSON.parse(new TextDecoder().decode(un(p + "=".repeat((4 - p.length % 4) % 4)))).email, at = "Bearer " + r.j.access_token;
+      const cur = await srv({ do: "get", co: b.co }).catch(() => null), f = cur && cur.email === email ? cur.folder : await folder(at, k.n || "კომპანია", await folder(at, "safety"));
+      await srv({ do: "save", co: b.co, uid: k.uid, email, enc: await enc(r.j.refresh_token, b.co), folder: f }); return out(200, { email });
+    }
+    if (b.a === "off") { const d = await srv({ do: "get", co: b.co }).catch(() => null); if (d) await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", body: new URLSearchParams({ token: await dec(d.enc, b.co) }) }).catch(() => {}); await rpc("safety_api", { a: "drive-off", p: { co: b.co } }, auth, ANON); return out(200, {}); }
+    throw new E(400, "უცნობი მოთხოვნა.");
+  } catch (e) { if (!(e instanceof E)) console.error(e); return e instanceof E ? out(e.s, { message: e.message }) : out(500, { message: "სერვერის შეცდომა. სცადე თავიდან." }); }
+});

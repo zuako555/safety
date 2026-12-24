@@ -1,0 +1,1 @@
+self.SAFETY={url:'',key:''};
