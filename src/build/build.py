@@ -63,11 +63,13 @@ ui=sub(ui,[("<section><h2>რომელი ტაბები გჭირდ�
 ("try{await enter()}catch(e){draw();fail(e)}};","try{await enter();await gdBack()}catch(e){draw();fail(e)}};"),
 ("sz(c.sz)} · ბოლოს","sz(c.sz)}${c.drive?' Drive-ში':c.drive===false?' · Drive-ის კავშირი გაწყდა':' · Drive არ არის დაკავშირებული'} · ბოლოს")])
 core=sub(core,[("const g=gaps?.","const g=gaps?.")]) if 0 else core
+ui=sub(ui,[("<div>${B('au','განაცხადის შევსება','reg','add')}</div>`),","<div>${B('au','განაცხადის შევსება','reg','add')}</div><p class=\"mut\">პროგრამა შრომის უსაფრთხოების საბუთების შესავსებად და შესანახად. <a href=\"privacy.html\" style=\"color:var(--link)\">კონფიდენციალურობა</a></p>`),")])
 ui=sub(ui,[("const setNav=h=>{$('nav').innerHTML=h;","const setNav=h=>{$('nav').innerHTML=h;$('ob').hidden=!ME;"),("$('nav').insertAdjacentHTML('afterbegin',SUPN());","$('nav').insertAdjacentHTML('afterbegin',SUPN());$('ob').hidden=false;$('nav').insertAdjacentHTML('beforeend',OUT);"),("<span>${PG[x][0]}</span></a>`).join(''));document","<span>${PG[x][0]}</span></a>`).join('')+OUT);document"),("const setNav=","const OUT='<button type=\"button\" class=\"mo\" data-a=\"logout\">გასვლა</button>';const setNav=")])
 css+='\n.mo{display:none}@media(max-width:900px){#ob{display:none!important}.mo{display:flex;margin:18px 10px}}\n'
 js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+ui
 assert 'api.php' not in js, js[js.index('api.php')-100:][:200]
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
+shutil.copy('privacy.html',D)
 open(D+'/app.js','w').write(js);open(D+'/style.css','w').write(css);open(D+'/config.js','w').write(f'self.SAFETY={{url:{SB!r},key:{KEY!r}}};\n');open(D+'/.nojekyll','w').write('')
 v=hashlib.sha256((js+css+SB+KEY).encode()).hexdigest()[:10]
 open(D+'/index.html','w').write(f'''<!DOCTYPE html>
