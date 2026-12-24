@@ -1,6 +1,6 @@
 // ფაილები კომპანიის Google Drive-ში. უფლებას ყოველ ჯერზე ბაზა ამოწმებს, Drive-ის გასაღები ბრაუზერში არ გადის.
 const URL_ = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const CID = Deno.env.get("GOOGLE_CLIENT_ID") || "", SEC = Deno.env.get("GOOGLE_CLIENT_SECRET") || "", SCOPE = "https://www.googleapis.com/auth/drive.file";
+const CID = "811306391053-746do7rm2l31onkssm30j0l53b0mpc0j.apps.googleusercontent.com", SEC = Deno.env.get("GOOGLE_CLIENT_SECRET") || "", SCOPE = "https://www.googleapis.com/auth/drive.file";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type,apikey,authorization,x-type", "Access-Control-Allow-Methods": "GET,POST" };
 const out = (s: number, b: unknown) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 class E extends Error { s: number; constructor(s: number, m: string) { super(m); this.s = s; } }
