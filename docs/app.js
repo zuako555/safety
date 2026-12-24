@@ -410,7 +410,7 @@ let ME=null,CS=[],ROLE='',SEQ=0,SN={},VR={},CV=0,CSN='',LOST=null,TP={},MY=null,
 const RN={admin:'კომპანიის ადმინი',spec:'უსაფრთხოების სპეციალისტი',worker:'თანამშრომელი',support:'დახმარება: მხოლოდ ნახვა'};
 const SB=self.SAFETY.url,SK=self.SAFETY.key,SSK='safety-session';
 const bad=(m,c)=>Object.assign(Error(m||'შეცდომა'),{code:c});
-const http=async(path,o={})=>{let r;try{r=await fetch(SB+path,{...o,headers:{apikey:SK,...o.headers}})}catch{throw bad('კავშირი არ არის. შეამოწმე ინტერნეტი.',0)}return r};
+const http=async(path,o={})=>{if(!SB)throw bad('ბაზა ჯერ არ არის მიერთებული. შესვლა მალე ჩაირთვება.',0);let r;try{r=await fetch(SB+path,{...o,headers:{apikey:SK,...o.headers}})}catch{throw bad('კავშირი არ არის. შეამოწმე ინტერნეტი.',0)}return r};
 const post=async(path,b,h={},m='POST')=>{const r=await http(path,{method:m,headers:{'Content-Type':'application/json',...h},body:JSON.stringify(b)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(bad(j.message||j.msg||j.error_description,r.status),{ec:j.error_code||j.code});return j};
 const ses={get(){try{return JSON.parse(localStorage.getItem(SSK))}catch{return null}},set(j){const s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};localStorage.setItem(SSK,JSON.stringify(s));return s},del(){try{localStorage.removeItem(SSK)}catch{}}};
 const lock=f=>navigator.locks?navigator.locks.request('safety-refresh',f):f();
