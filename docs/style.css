@@ -42,4 +42,6 @@ dialog{border:0;border-radius:10px;padding:22px;width:min(680px,calc(100vw - 20p
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #net{font-size:14px}#net.nb{background:#ffcc00;color:#10202f;padding:4px 10px;border-radius:4px}[hidden]{display:none!important}.au{max-width:560px}hr{width:100%;border:0;border-top:1px solid var(--line)}.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));background:var(--soft);border-radius:8px}.nums div{padding:14px 18px}.nums b{display:block;font-size:34px;line-height:1.1}.dx{background:var(--soft);padding:16px;border-radius:8px;max-height:50vh;overflow:auto}.call{min-height:84px;background:var(--soft);font-weight:600;text-decoration:none}.call svg{width:48px;height:48px}main .ok:not(.tag){color:var(--ok)}
 @media(max-width:900px){#mb[hidden]{display:none!important}header #ub{padding:8px}}
+dialog.dxd{width:min(1000px,calc(100vw - 12px));padding:12px;background:var(--desk)}#dx{overflow:auto}#dx .dxp-wrapper{background:none;padding:0;color:#000;display:flex;flex-flow:column;align-items:center;gap:14px}#dx section.dxp{background:#fff;color:#000;margin:0;max-width:none}
+
 .mo{display:none}@media(max-width:900px){#ob{display:none!important}.mo{display:flex;margin:18px 10px}}

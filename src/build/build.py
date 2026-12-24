@@ -63,13 +63,27 @@ ui=sub(ui,[("<section><h2>რომელი ტაბები გჭირდ�
 ("try{await enter()}catch(e){draw();fail(e)}};","try{await enter();await gdBack()}catch(e){draw();fail(e)}};"),
 ("sz(c.sz)} · ბოლოს","sz(c.sz)}${c.drive?' Drive-ში':c.drive===false?' · Drive-ის კავშირი გაწყდა':' · Drive არ არის დაკავშირებული'} · ბოლოს")])
 core=sub(core,[("const g=gaps?.","const g=gaps?.")]) if 0 else core
+DX="""const lib=u=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${u}"]`)?.dataset.ok)return ok();const s=document.createElement('script');s.src=u;s.onload=()=>{s.dataset.ok=1;ok()};s.onerror=()=>{s.remove();no(Error('ფაილის სანახავი ვერ ჩაიტვირთა. შეამოწმე ინტერნეტი.'))};document.head.append(s)});
+let DXF=null;
+async function docxV(b,n){DXF=[b,n];dlg(`<div class="row"><b style="flex:1;overflow-wrap:anywhere">${esc(n)}</b>${B('dxdl','ჩამოტვირთვა')}${B('x','დახურვა','','p')}</div><p id="dxs" class="mut" role="status">დოკუმენტი იხსნება…</p><div id="dx"></div>`,'dxd');
+try{await lib('jszip.min.js');await lib('docx-preview.min.js');const box=$('dx');if(!box||DXF?.[0]!==b)return;const o=document.createElement('div'),st=document.createElement('div');await docx.renderAsync(b,o,st,{className:'dxp',inWrapper:true,useBase64URL:true,renderAltChunks:false,renderComments:false,experimental:true});if(!$('dx')||DXF?.[0]!==b)return;
+o.querySelectorAll('iframe,object,embed,script').forEach(x=>x.remove());o.querySelectorAll('a[href]').forEach(x=>{const h=x.getAttribute('href');if(/^https?:/i.test(h)){x.target='_blank';x.rel='noopener noreferrer'}else x.removeAttribute('href')});
+box.append(st,o);$('dxs').textContent='Word-ში ოდნავ სხვანაირად შეიძლება ჩანდეს. შესაცვლელად ჩამოტვირთე.';const w=Math.max(...[...o.querySelectorAll('section')].map(x=>x.offsetWidth),1),k=Math.min(1,(box.clientWidth-2)/w);if(k<1)o.style.zoom=k}
+catch(e){if($('dxs'))$('dxs').textContent='აქ ვერ გაიხსნა. ჩამოტვირთე და Word-ში გახსენი.'}}
+A.dxdl=()=>DXF&&dl(...DXF);
+"""
+DXT=r"/\.docx$/i.test(N)"
+act=sub(act,[("}else{say('ამ ტიპის ფაილი","}else if("+DXT.replace('N','f.name')+"){docxV(await getF(i),f.name)}else{say('ამ ტიპის ფაილი")])
+css+='\ndialog.dxd{width:min(1000px,calc(100vw - 12px));padding:12px;background:var(--desk)}#dx{overflow:auto}#dx .dxp-wrapper{background:none;padding:0;color:#000;display:flex;flex-flow:column;align-items:center;gap:14px}#dx section.dxp{background:#fff;color:#000;margin:0;max-width:none}\n'
+ui=sub(ui,[("async wfile(i){dl(await getF(i),MY.docs.flatMap(d=>d.files).find(f=>f.id===i).name)}","async wfile(i){const n=MY.docs.flatMap(d=>d.files).find(f=>f.id===i).name,b=await getF(i);"+DXT.replace('N','n')+"?docxV(b,n):dl(b,n)}"),("const SAFE=new Set('go ","const SAFE=new Set('dxdl go ")])
 ui=sub(ui,[("<div>${B('au','განაცხადის შევსება','reg','add')}</div>`),","<div>${B('au','განაცხადის შევსება','reg','add')}</div><p class=\"mut\">პროგრამა შრომის უსაფრთხოების საბუთების შესავსებად და შესანახად. <a href=\"privacy.html\" style=\"color:var(--link)\">კონფიდენციალურობა</a></p>`),")])
 ui=sub(ui,[("const setNav=h=>{$('nav').innerHTML=h;","const setNav=h=>{$('nav').innerHTML=h;$('ob').hidden=!ME;"),("$('nav').insertAdjacentHTML('afterbegin',SUPN());","$('nav').insertAdjacentHTML('afterbegin',SUPN());$('ob').hidden=false;$('nav').insertAdjacentHTML('beforeend',OUT);"),("<span>${PG[x][0]}</span></a>`).join(''));document","<span>${PG[x][0]}</span></a>`).join('')+OUT);document"),("const setNav=","const OUT='<button type=\"button\" class=\"mo\" data-a=\"logout\">გასვლა</button>';const setNav=")])
 css+='\n.mo{display:none}@media(max-width:900px){#ob{display:none!important}.mo{display:flex;margin:18px 10px}}\n'
-js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+ui
+js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+ui
 assert 'api.php' not in js, js[js.index('api.php')-100:][:200]
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 shutil.copy('privacy.html',D)
+for f in os.listdir('lib'):shutil.copy('lib/'+f,D)
 open(D+'/app.js','w').write(js);open(D+'/style.css','w').write(css);open(D+'/config.js','w').write(f'self.SAFETY={{url:{SB!r},key:{KEY!r}}};\n');open(D+'/.nojekyll','w').write('')
 v=hashlib.sha256((js+css+SB+KEY).encode()).hexdigest()[:10]
 open(D+'/index.html','w').write(f'''<!DOCTYPE html>
