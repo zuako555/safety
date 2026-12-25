@@ -33,6 +33,15 @@ with P() as p:
     # single edit unchanged
     go('ppe');g.locator('#ls .lnk').first.click();w(300);ck('single select',E("document.getElementById('f-staff').tagName"),'SELECT')
     # staff
+    # filters
+    F=lambda k,v:(E("([k,v])=>{const e=document.querySelector(`[data-ff='${k}']`);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",[k,v]),w(150))
+    O=lambda q:E("q=>[...document.querySelector(q).options].map(o=>o.value)",q)
+    go('brief');F('brief:u','ლოჯისტიკა');js=O("[data-ff='brief:j']");ck('jobs limited to dept',set(js[1:]),set(E("staffOn().filter(p=>p.dep==='ლოჯისტიკა').map(p=>p.job)")));F('brief:j',js[1]);S('ffbrief')
+    ck('brief print narrowed',E("fRecs('brief').every(r=>r.staff.every(i=>rec(i).dep==='ლოჯისტიკა'))&&recs('brief')[0].staff.length>fRecs('brief')[0].staff.length"));c('jr');w(300);ck('extract note','ამონაწერი: ლოჯისტიკა' in g.inner_text('#paper'));E('shut()')
+    go('ppe');F('ppe:j','მძღოლი');ck('ppe filter',E("[...document.querySelectorAll('#ls .li')].length===recs('ppe').filter(r=>rec(r.staff).job==='მძღოლი').length"));S('ffppe');go('home');go('ppe');ck('filter remembered',E("!!fGet('ppe')"));c('fclr');ck('cleared',E("!fGet('ppe')"))
+    go('order/new');E("()=>{const e=document.querySelector('[data-pk=u]');e.value='გაყიდვები';e.dispatchEvent(new Event('change',{bubbles:true}))}");ck('picker cascade',set(O('[data-pk=j]')[1:]),set(E("staffOn().filter(p=>p.dep==='გაყიდვები').map(p=>p.job)")))
+    bk=E("()=>{const o={};for(const p of recs('staff'))if(p.dep){o[p.id]=p.dep;p.dep=''}draw();return o}");go('staff');S('nodep');ck('no dept: no dept ui',(g.locator("[data-ff='staff:u']").count(),g.locator('[data-v=dep]').count(),g.locator('.sg').count()),(0,0,6))
+    go('plan');g.locator('.gd summary').first.click();w(100);S('nodepplan');go('med/new');ck('picker no dept',g.locator('[data-pk=u]').count(),0);E("o=>{for(const i in o)rec(i).dep=o[i];save()}",bk);w(900)
     go('staff');S('staff');g.locator('[data-sg]').first.check();ck('dept select',E('SEL.size'),15);c('sasg');g.fill('#as-dep','ახალი განყოფილება');S('asg');c('doasg');w(900);ck('assigned',sql("select count(*) from safety.records where data->>'dep'='ახალი განყოფილება'"),'15');c('sview');g.locator('[data-v=job]').click();w(200);S('staffjob')
     g.locator('.sg').nth(0).locator('[data-sg]').check();g.locator('[data-a=smk][data-v=brief]').click();w(300);ck('brief from selection',E('W.m+W.r.staff.length'),'brief10')
     i=E("staffOn().find(p=>recs('ppe').some(r=>r.staff===p.id)).id");go('staff/'+i);S('card');g.locator('[data-a=pnew][data-v=ppe]').click();w(300);ck('from card',E('W.r.staff'),[i])

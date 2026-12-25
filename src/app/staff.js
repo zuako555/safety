@@ -83,7 +83,7 @@ dosdel(){const ids=[...SEL].filter(i=>rec(i)&&!rec(i).del),t=Date.now();for(cons
 // --- სია მონიშვნით
 const sBar=rs=>{const n=SEL.size;return `<label><input type="checkbox" id="sall" ${rs.length&&rs.every(r=>SEL.has(r.id))?'checked':''}> ${Qs?'ნაპოვნის':'ყველას'} მონიშვნა</label>${n?`<b>მონიშნულია ${n}</b>${B('smk','ინსტრუქტაჟი','brief')}${shown('ppe')?B('smk','დამცავი საშუალება','ppe'):''}${shown('med')?B('smk','სამედიცინო','med'):''}${B('sasg','განყოფილება / თანამდებობა')}${B('sdel','წაშლა')}${B('sclr','მოხსნა','','lnk')}`:''}`};
 let SR=[];
-const staffList=rs=>{const ok=new Set(recs('staff').map(r=>r.id));for(const i of SEL)if(!ok.has(i))SEL.delete(i);SR=rs;if(ROLE==='support')return list('staff',rs);return `<div class="row sv">${[['dep','განყოფილებით'],['job','თანამდებობით'],['list','ერთ სიად']].map(([k,l])=>B('sview',l,k,'',`aria-pressed="${SVW===k}"`)).join('')}</div><div class="sbar" id="sbar">${sBar(rs)}</div>`+sGroups(rs)};
+const staffList=rs=>{const ok=new Set(recs('staff').map(r=>r.id));for(const i of SEL)if(!ok.has(i))SEL.delete(i);SR=rs;if(ROLE==='support')return list('staff',rs);return `<div class="row sv">${[...(HD()?[['dep','განყოფილებით']]:[]),['job','თანამდებობით'],['list','ერთ სიად']].map(([k,l])=>B('sview',l,k,'',`aria-pressed="${sMode()===k}"`)).join('')}</div><div class="sbar" id="sbar">${sBar(rs)}</div>`+sGroups(rs)};
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
 if(t.id==='xf'){const f=t.files[0];t.value='';if(!f)return;say('ვკითხულობ ფაილს…',6e4);xBook(f).then(b=>{say('',1);if($('dlg').open)xOpen(b)}).catch(fail);return}
 if(d.s){t.checked?SEL.add(d.s):SEL.delete(d.s);return sSync()}
