@@ -88,7 +88,18 @@ css+='''\n.srow{display:grid;grid-template-columns:auto 1fr;align-items:stretch}
 .pcard .pr{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:start;border-top:1px solid var(--line);padding:8px 0}.pr>svg{width:36px;height:36px;margin-top:4px}.pr details{border:0;padding:0;min-width:0}.pr summary{font-size:17px}.pr summary small{font-weight:400;color:var(--mut);margin:0 6px}.pr .tag{display:inline-block;margin:2px 4px 2px 0}
 @media(max-width:600px){.pcard .pr{grid-template-columns:28px 1fr}.pr>svg{width:28px;height:28px}.pr>button{grid-column:2;justify-self:start;min-height:36px;padding:5px 12px}}.sv button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}.sg{display:grid;grid-template-columns:auto 1fr;align-items:start;border-top:1px solid var(--line)}.sg>.sck{min-height:54px}.sg>.sck input{width:22px;height:22px}.sg>details{border:0;min-width:0}
 '''
-js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+ui
+ui=sub(ui,[("<hr><p>პირველად ხარ?","${gBtn()}<hr><p>პირველად ხარ?"),
+("<div class=\"gr\">${coMini()}${ME?.new||ME?'':","${ME?`<p class=\"mut\">ანგარიში: ${esc(ME.email||jwt().email||'')}</p>`:gBtn('reg','პაროლის მოფიქრება აღარ დაგჭირდება: ჯერ აირჩევ ანგარიშს, მერე შეავსებ კომპანიას.')}<div class=\"gr\">${coMini()}${ME?.new?inp('rn','შენი სახელი, გვარი','text','',GNM):ME?'':"),
+("'','autocomplete=\"new-password\"')}<div>${B('accept','გაგრძელება','','p')}</div>`)}","'','autocomplete=\"new-password\"')}<div>${B('accept','გაგრძელება','','p')}</div>${TOK.type==='invite'?'<hr>'+gBtn('',TOK.email?'აირჩიე ეს ანგარიში: '+esc(TOK.email):''):''}`)}"),
+("let n='';if(!ME){","let n=ME?gv('rn'):'';if(ME?.new&&!n){$('rn').focus();return say('ჩაწერე სახელი.')}if(ME&&pending())await push();if(!ME){"),
+("au='login';go('home');await enter();say('განაცხადი გაიგზავნა.',5e3)","au='login';go(CS.length?'cos':'home');await enter();say('განაცხადი გაიგზავნა. დამტკიცებას მთავარი ადმინი აკეთებს.',6e3)"),
+("cos:()=>`<h1>კომპანიები</h1>","cos:()=>`<div class=\"hd\"><h1>კომპანიები</h1>${CS.length?B('au','+ კიდევ ერთი კომპანია','reg','add'):''}</div>"),
+("${inp('po','ძველი პაროლი','password')}","${noPw()?'<p class=\"mut\">შედიხარ Google-ით, პაროლი არ გჭირდება. თუ გინდა, დააყენე: მაშინ მეილითა და პაროლითაც შეხვალ.</p>':inp('po','ძველი პაროლი','password')}"),
+("await login(ME.email,$('po').value);await post('/auth/v1/user'","if(noPw()){await post('/functions/v1/safety-auth',{a:'setpw',pass:p},await bearer());await bearer(true);draw();return say('პაროლი დაყენებულია.')}await login(ME.email,$('po').value);await post('/auth/v1/user'"),
+("<div>${B('relogin','გაგრძელება','','p')}</div>`);","<div>${B('relogin','გაგრძელება','','p')}</div>${gBtn('','Google-ით გაგრძელებისას გვერდი თავიდან იხსნება და ბოლო შეუნახავი ცვლილება შეიძლება დაიკარგოს.')}`);"),
+("try{await enter();await gdBack()}","try{if(await glBack())return;await enter();await gdBack()}")])
+css+='\n.gl{display:grid;gap:6px;justify-items:start;margin:10px 0}.gl button b{font-size:20px;margin-right:8px;color:var(--link)}\n'
+js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+ui
 assert 'api.php' not in js, js[js.index('api.php')-100:][:200]
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 shutil.copy('privacy.html',D)
