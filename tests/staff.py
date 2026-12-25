@@ -21,9 +21,11 @@ with P() as p:
     c('xadd');w(900);print(g.inner_text('#toast'));g.screenshot(path='s3.png')
     ck('db',sql("select count(*) from safety.records where m='staff'"),'5')
     up('b.xlsx');[print(x) for x in S()];c('xadd');w(900);print(g.inner_text('#toast'));ck('second',sql("select count(*) from safety.records where m='staff'"),'7')
+    # fill missing department from file for people already listed
+    g.evaluate("()=>{for(const r of recs('staff')){if(r.dep){r.place=r.dep;delete r.dep}}save()}");w(700);up('a.xlsx');g.check('#xfl');print(g.inner_text('#xgo'));c('xadd');w(900);print(g.inner_text('#toast'));ck('dep filled',sql("select count(*) from safety.records where data->>'dep' is not null"),'3');ck('place cleaned',sql("select count(*) from safety.records where data->>'dep'=data->>'place'"),'0')
     # brief linked then bulk delete
     go('staff');print('new Name same job & order:',g.locator('[data-s]').count())
-    g.locator('[data-s]').nth(0).check();g.locator('[data-s]').nth(1).check();g.screenshot(path='s4.png');c('sdel');w(200);g.screenshot(path='s5.png');c('dosdel');w(900);ck('left',g.locator('[data-s]').count(),5);ck('db del',sql("select count(*) from safety.records where data?'del'"),'2')
+    g.evaluate("SEL.clear();recs('staff').filter(r=>r.job=='მენეჯერი'||r.n=='ახალი კაცი').forEach(r=>SEL.add(r.id));draw()");g.screenshot(path='s4.png');c('sdel');w(200);g.screenshot(path='s5.png');c('dosdel');w(900);ck('left',g.locator('[data-s]').count(),5);ck('db del',sql("select count(*) from safety.records where data?'del'"),'2')
     up('b.xlsx');[print(x) for x in S()];g.locator('[data-xo]').nth(0).check();c('xadd');w(900);print(g.inner_text('#toast'));ck('restored, not duplicated',(g.locator('[data-s]').count(),g.evaluate("D.recs.filter(r=>r.m=='staff').length")),(6,7))
     g.locator('[data-s]').nth(0).check();c('sdel');c('dosdel');w(300);c('undo');w(700);ck('undo',g.locator('[data-s]').count(),6)
     up('big.xlsx');ck('big',g.evaluate("X.rows.length"),400);c('xadd');w(5000);ck('big db',sql("select count(*) from safety.records where m='staff'"),'407')
