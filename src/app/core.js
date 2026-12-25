@@ -68,7 +68,7 @@ bin(){const x=D.recs.filter(r=>r.del&&r.co===D.cur&&M[r.m]).sort((a,b)=>b.del-a.
 const list=(m,rs)=>rs.map(r=>{const d=M[m],k=miss(r).length;return `<div class="li"><button type="button" class="lnk" data-a="open" data-v="${m}/${r.id}"><b>${esc(d.title(r)||'უსახელო')}</b><span>${esc((d.sub?d.sub(r):[]).filter(Boolean).join(' · '))}</span></button><div class="row">${(r.files||[]).length?`<span class="mut">ფაილი: ${r.files.length}</span>`:''}${k?tag(['შესავსებია: '+k,'warn']):''}${tag(d.st&&d.st(r))}${r.ok?tag(['დამტკიცებულია','ok']):''}</div></div>`}).join('');
 let Qs='';
 const vMod=m=>{const d=M[m],all=recs(m),q=Qs.toLowerCase(),ft=fGet(m),fn=ft?' ('+all.filter(r=>fOk(m,r,ft)).length+')':'',rs=all.filter(r=>!ft||fOk(m,r,ft)).filter(r=>!q||JSON.stringify(d.f.map(f=>f[2]==='staff'||f[2]==='staffm'?[].concat(r[f[0]]||[]).map(nm):['files','sigs'].includes(f[2])?'':r[f[0]])).toLowerCase().includes(q)).sort((a,b)=>m==='risk'?rs1(b)-rs1(a):b.at-a.at);
-return `<div class="hd"><div class="ttl">${ico(d.ic,d.shape)}<div><h1>${esc(d.t)}</h1>${D.teach&&d.why?`<p class="lead">${esc(d.why)}</p>`:''}${d.law?`<p class="law">${esc(d.law)}</p>`:''}</div></div><div class="row">${B('new','+ '+esc(d.one),m,'add')}</div></div>
+return `<div class="hd"><div class="ttl">${ico(d.ic,d.shape)}<div>${kick(m)?`<p class="kick">${kick(m)}</p>`:''}<h1>${esc(d.t)}</h1>${D.teach&&d.why?`<p class="lead">${esc(d.why)}</p>`:''}${d.law?`<p class="law">${esc(d.law)}</p>`:''}</div></div><div class="row">${B('new','+ '+esc(d.one),m,'add')}</div></div>
 <div class="row tools">${m==='risk'?B('lib','აირჩიე მზა ბიბლიოთეკიდან','','p')+B('new','გადახედვის ჩაწერა','review'):''}${m==='staff'?B('paste','Excel-იდან დამატება','','p'):''}${all.length&&(d.cols||d.jr)?B('jr',(m==='risk'?'რისკის დოკუმენტი':'ჟურნალის ბეჭდვა / Word')+fn,m)+B('csv','Excel-ში ჩამოტვირთვა'+fn,m):''}${all.length>5||Qs?`<input id="q" type="search" placeholder="ძებნა" aria-label="ძებნა" value="${esc(Qs)}">`:''}</div>${fBar(m)}
 <div id="ls">${rs.length?m==='staff'?staffList(rs):list(m,rs):`<div class="empty">${ico(d.ic,d.shape)}<h2>${q||ft?'ვერ მოიძებნა':'ჯერ ჩანაწერი არ არის'}</h2>${q||ft?'':B('new','დაამატე პირველი: '+esc(d.one),m,'add')}</div>`}</div>${m==='risk'&&recs('review').length?`<h2>გადახედვები</h2>${list('review',recs('review'))}`:''}`};
 // ფორმა
@@ -109,10 +109,15 @@ if(rs2(r)&&rs2(r)<rs1(r)&&r.s2&&r.s&&+r.s2<+r.s&&!r.m1&&!r.m2&&!r.m3)o.push('ნ
 const hyd=(root=document)=>root.querySelectorAll('img[data-f]:not([src])').forEach(async i=>{try{i.src=await furl(i.dataset.f)}catch{i.alt='ფაილი ვერ მოიძებნა'}});
 const route=()=>decodeURIComponent(location.hash.slice(1))||'home';
 let last='';
+// მენიუ: თითო ჯგუფი თავის ჩარჩოში; არჩეული ტაბი ყოველთვის ჩანს
+const NB=(t,x)=>x?`<section class="ng">${t?`<h2>${t}</h2>`:''}${x}</section>`:'';
+const navTo=()=>{const n=$('nav'),a=n.querySelector('a.on');if(!a||!n.offsetParent&&getComputedStyle(n).display==='none')return;const x=a.getBoundingClientRect(),y=n.getBoundingClientRect();if(x.top<y.top+8||x.bottom>y.bottom-8)n.scrollTop+=x.top-y.top-(y.height-x.height)/2};
+let navR='';const navSync=()=>{const r=route().split('/')[0];if(navR!==r){navR=r;navTo()}};
+const kick=k=>GRP[k]!==undefined?G[GRP[k]]:'';
 const draw=()=>{const c=co(),r=route();if(!c.id){$('nav').innerHTML='';$('main').innerHTML=vStart();return}
 const[m,id]=r.split('/');if(id&&M[m]){if(!W||W.m!==m||W.id!==id){if(id==='new'){if(!W||W.m!==m||!W.isNew)W=mkW(m)}else{const o=rec(id);if(!o||o.del){location.hash=m;return}W={m,id,r:JSON.parse(JSON.stringify(o)),old:o}}}}else W=null;
-const l=plan4()[0].length,ni=(k,t,ic,s,n)=>`<a href="#${k}" class="${m===k||m==='task'&&k==='plan'||m==='review'&&k==='risk'?'on':''}">${ico(ic,s)}<span>${esc(t)}</span>${n?`<b>${n}</b>`:''}</a>`;
-$('nav').innerHTML=['home','test','plan','pack'].map(k=>ni(k,...PG[k],k==='plan'?l:0)).join('')+G.map((g,i)=>{const ms=Object.keys(GRP).filter(x=>GRP[x]===i&&shown(x));return ms.length?`<h2>${g}</h2>`+ms.map(x=>ni(x,M[x].t,M[x].ic,M[x].shape)).join(''):''}).join('')+'<h2>სისტემა</h2>'+['cos','set','bin'].map(k=>ni(k,...PG[k])).join('');
+const l=plan4()[0].length,ni=(k,t,ic,s,n)=>`<a href="#${k}" class="${m===k||m==='task'&&k==='plan'||m==='review'&&k==='risk'?'on" aria-current="page':''}">${ico(ic,s)}<span>${esc(t)}</span>${n?`<b>${n}</b>`:''}</a>`;
+$('nav').innerHTML=NB('',['home','test','plan','pack'].map(k=>ni(k,...PG[k],k==='plan'?l:0)).join(''))+G.map((g,i)=>{const ms=Object.keys(GRP).filter(x=>GRP[x]===i&&shown(x));return NB(g,ms.map(x=>ni(x,M[x].t,M[x].ic,M[x].shape)).join(''))}).join('')+NB('სისტემა',['cos','set','bin'].map(k=>ni(k,...PG[k])).join(''));
 $('cosel').innerHTML=D.cos.filter(x=>!x.off||x===c).map(x=>`<option value="${x.id}"${x===c?' selected':''}>${esc(x.n)}</option>`).join('');$('cosel').hidden=false;
 $('main').innerHTML=W?vForm():V[m]?V[m]():M[m]?vMod(m):V.home();live();hyd();if(last!==r){scrollTo(0,0);document.body.classList.remove('nav');last=r}
 if(m==='set')navigator.storage?.estimate?.().then(e=>{if($('usage'))$('usage').textContent=`დაკავებულია ${sz(e.usage||0)}.`})};

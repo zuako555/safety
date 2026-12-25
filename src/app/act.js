@@ -15,7 +15,7 @@ const libH=()=>{const g=[...new Set(LIB.map(x=>x.a))];return `<h2>საფრ�
 const yearPlan=()=>{const o=pk(dues().filter(x=>x.id!=='gap'),x=>isoD(x.d).slice(0,7)).map(g=>g.list.length>1?{...g,t:gT(g),id:''}:g),e=new Date(Date.now()+365*DAY),R=[];for(const x of o){const r=rec(x.id),mo=x.m==='task'?{'ყოველთვიურად':1,'3 თვეში ერთხელ':3,'6 თვეში ერთხელ':6,'წელიწადში ერთხელ':12}[r.rep]:0;let d=new Date(x.d);do{R.push([new Date(d),x.t,r?.who||'']);if(!mo)break;d.setMonth(d.getMonth()+mo)}while(d<=e)}const rv=+co().rev,l=o.find(x=>x.m==='review');if(rv&&l){let d=new Date(+l.d+rv*DAY);while(d<=e){R.push([d,l.t,co().spec||'']);d=new Date(+d+rv*DAY)}}return R.filter(x=>x[0]<=e).sort((a,b)=>a[0]-b[0])};
 const A={
 one(v){const i=v.indexOf(':');newW('brief',{staff:[v.slice(0,i)],...(v.slice(i+1)?{kind:v.slice(i+1)}:{})})},
-go,new:m=>{if(W&&W.isNew&&W.m===m)return;W=null;go(m+'/new')},open:v=>go(v),x:shut,menu:()=>document.body.classList.toggle('nav'),
+go,new:m=>{if(W&&W.isNew&&W.m===m)return;W=null;go(m+'/new')},open:v=>go(v),x:shut,menu:()=>{document.body.classList.toggle('nav');navTo()},
 save:()=>commit(),approve:()=>commit(1),
 unlock(){const o=rec(W.id);o.log=o.log||[];o.log.push({t:iso(0)+'T'+new Date().toTimeString().slice(0,5),a:'გაიხსნა ჩასასწორებლად (დაამტკიცა: '+o.ok.by+', '+fd(o.ok.at)+')'});delete o.ok;save();W=null;draw()},
 del(){const o=rec(W.id),m=W.m;o.del=Date.now();W=null;draft();save();A.undo=()=>{delete o.del;save();draw();say('აღდგენილია.')};go(m==='task'?'plan':m==='review'?'risk':m);say('წაშლილია. '+B('undo','დაბრუნება'),8e3)},
