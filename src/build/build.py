@@ -108,7 +108,7 @@ header #lgs{width:auto;flex:none;padding:9px 6px}.trw body{visibility:hidden}
 '''
 css+='\n.gl{display:grid;gap:6px;justify-items:start;margin:10px 0}.gl button b{font-size:20px;margin-right:8px;color:var(--link)}\n'
 # კონტრაქტორის ნებართვები: ცალკე მოდული (ptw.js); აქ მხოლოდ მიერთების წერტილებია
-ui=sub(ui,[("async function enter(){const r=await api('me')","async function enter(){await ptwIn();const r=await api('me')"),("setTpl();if(!ME)return draw();","setTpl();if(!ME)return draw();await ptwMine();"),
+ui=sub(ui,[("try{await http('/auth/v1/logout?scope=local'","await ptpBye();try{await http('/auth/v1/logout?scope=local'"),("async function enter(){const r=await api('me')","async function enter(){await ptwIn();const r=await api('me')"),("setTpl();if(!ME)return draw();","setTpl();if(!ME)return draw();await ptwMine();"),
 ("const boot=async()=>{const h=location.hash;","const boot=async()=>{if(await ptwBoot())return;const h=location.hash;"),
 ("addEventListener('hashchange',e=>{if(location.hash.startsWith('#t-'))","addEventListener('hashchange',e=>{if(/^#[kp]-/.test(location.hash)){e.stopImmediatePropagation();return location.reload()}if(location.hash.startsWith('#t-'))"),
 ("if(!ME||au==='tok'||au==='reg')","if(!ME||au==='tok'||au==='reg'||au==='ptw')"),
@@ -134,8 +134,11 @@ for f in os.listdir('lib'):shutil.copy('lib/'+f,D)
 open(D+'/app.js','w').write(js);open(D+'/lang.js','w').write('self.SAFETY_LANG='+json.dumps(dic,ensure_ascii=False,separators=(',',':'))+';\n');open(D+'/style.css','w').write(css);open(D+'/config.js','w').write(f'self.SAFETY={{url:{SB!r},key:{KEY!r}}};\n');open(D+'/.nojekyll','w').write('')
 v=hashlib.sha256((js+css+SB+KEY+json.dumps(dic)).encode()).hexdigest()[:10]
 open(D+'/index.html','w').write(f'''<!DOCTYPE html>
-<html lang="ka"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' data: {SB}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>შრომის უსაფრთხოება</title><link rel="stylesheet" href="style.css?{v}"></head><body>
+<html lang="ka"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' data: {SB}; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>შრომის უსაფრთხოება</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0057a8"><link rel="stylesheet" href="style.css?{v}"></head><body>
 <header><button type="button" id="mb" data-a="menu" hidden>მენიუ</button><b>შრომის უსაფრთხოება</b><span id="net"></span><select id="cosel" aria-label="კომპანია" hidden></select><select id="lgs" aria-label="Language" data-nt></select><button type="button" id="ub" data-a="go" data-v="me" title="ჩემი ანგარიში" hidden></button><button type="button" id="ob" data-a="logout" hidden>გასვლა</button></header>
 <div class="lay"><nav id="nav" aria-label="მთავარი მენიუ"></nav><main id="main"></main></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script src="config.js?{v}"></script><script src="app.js?{v}"></script></body></html>
 ''');print('built',v,len(js))
+
+import shutil,glob
+for f in glob.glob(A+'../pwa/*'): shutil.copy(f,D)
