@@ -7,6 +7,11 @@ with P() as p:
     g.goto(U+'#t-'+setup);g.wait_for_selector('#rn');g.fill('#em','boss@t.ge');g.fill('#rn','B');g.fill('#pw','superpass1234');c('accept');w(1300)
     i1=E("async()=>(await api('s-new',{c:{n:'ირაკლი',cnt:'2'},self:true})).id");i2=E("async()=>(await api('s-new',{c:{n:'სხვა კომპანია',cnt:'1'},self:true})).id");E('enter()');w(900)
     sql(f"update safety.settings set v='[\"{i1}\"]' where name='tr'")
+    # the main admin gives it to a company from Manage companies -> Tabs
+    A="p=>trAdm(p).catch(e=>e.code)";E("i=>loadCo(i).then(draw)",i2);g.goto(U+'#sup');w(900);c('smods',i2);w(600);ck('off by default',g.locator('#smtr').is_checked(),False);g.locator('#smtr').check();g.screenshot(path='x3.png');c('dosm');w(1000)
+    ck('turned on',sql(f"select v ? '{i2}' and v ? '{i1}' from safety.settings where name='tr'"),'t');g.goto(U+'#rep');w(1000);ck('buttons appear',g.locator('[data-a=rplg]').count(),4)
+    g.goto(U+'#sup');w(700);c('smods',i2);w(500);ck('remembers',g.locator('#smtr').is_checked());g.locator('#smtr').uncheck();c('dosm');w(1000);ck('turned off, other kept',sql("select v from safety.settings where name='tr'"),'["%s"]'%i1)
+    ck('bad input',E(A,{'co':i2,'on':'x'}),400);sql("update safety.users set super=false");ck('only main admin',(E(A,{}),E(A,{'co':i2,'on':True})),(403,403));sql("update safety.users set super=true")
     E("i=>loadCo(i).then(draw)",i2);g.goto(U+'#rep');w(900);ck('hidden for others',g.locator('[data-a=rplg]').count(),0)
     T="([co,q])=>bearer().then(h=>post(rpTF,{a:'tr',co,to:'en',q},h)).then(r=>r.t).catch(e=>e.code)"
     ck('server refuses others',E(T,[i2,['ტექსტი']]),403);ck('stranger refused',E("co=>post(rpTF,{a:'tr',co,to:'en',q:['ა']},{}).catch(e=>e.code)",i1)in(401,403))
