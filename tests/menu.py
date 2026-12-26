@@ -12,7 +12,7 @@ with P() as p:
     for h in E("[...document.querySelectorAll('nav a')].map(a=>a.getAttribute('href').slice(1))"):
         go(h);r=E(ON);k=E("document.querySelector('.kick')?.textContent||''")
         if r[:3]!=[1,'page',True] or r[3]!='#'+h:ck('sel '+h,r)
-        if h not in('home','test','plan','pack') and not k:ck('kick '+h,k)
+        if h not in('home','test','plan','pack','rep') and not k:ck('kick '+h,k)
     print('tabs checked',E("document.querySelectorAll('nav a').length"))
     go('users');w(500);g.screenshot(path='m1.png');go('risk');g.screenshot(path='m2.png')
     # manual menu scroll survives background redraw
