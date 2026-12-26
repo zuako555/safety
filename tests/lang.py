@@ -2,7 +2,7 @@ exec(open('t.py').read().split("setup=sql")[0])
 import re
 setup=sql("select safety.tok('setup',null,168)")
 LEG=re.compile(r'\([ა-ჰ]\)|/ნ')
-SCAN="""()=>{const G=/[ა-ჰ]/,o=new Set,sk=n=>n.closest('#paper,textarea,script,style,[data-nt]');const w=document.createTreeWalker(document.body,5);while(w.nextNode()){const n=w.currentNode;if(n.nodeType===3){if(G.test(n.data)&&!sk(n.parentElement))o.add(n.data.trim().replace(/\\s+/g,' '))}else if(!sk(n))for(const a of['placeholder','aria-label','title']){const v=n.getAttribute(a);if(v&&G.test(v))o.add('@'+v)}}return[...o]}"""
+SCAN="""()=>{const G=/[ა-ჰ]/,o=new Set,sk=n=>n.closest('#paper,textarea,script,style,[data-nt]');const w=document.createTreeWalker(document.body,5);while(w.nextNode()){const n=w.currentNode;if(n.nodeType===3){if(G.test(n.data)&&!sk(n.parentElement))o.add(n.data.trim().replace(/\\s+/g,' '))}else if(!sk(n))for(const a of['placeholder','aria-label','title','label','data-l','alt']){const v=n.getAttribute(a);if(v&&G.test(v))o.add('@'+v)}}return[...o]}"""
 left={}
 with P() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome')
@@ -19,7 +19,7 @@ with P() as p:
         if lg=='en':
             g.goto(U+'#t-'+setup);g.reload();g.wait_for_selector('#rn');scan('setup');g.fill('#em','boss@t.ge');g.fill('#rn','Boss');g.fill('#pw','superpass1234');c('accept');w(1300)
             E("async()=>{await api('s-new',{c:{n:'ZZ LLC',cnt:'25',sect:SECT[0][0]},self:true});await api('s-new',{c:{n:'YY',cnt:'1'},self:true});return enter()}");w(900)
-            E("""()=>{const A1=(m,o)=>{const id=nid()+D.recs.length.toString(36);D.recs.push({id,m,co:D.cur,at:Date.now()-9e8,log:[],...o});return id};const S=[];for(let i=0;i<14;i++)S.push(A1('staff',{n:'John '+i,job:i%2?'Driver':'Loader',dep:i%3?'Ops':'',start:'2026-01-05',haz:i%2?'კი':'არა',lang:'რუსული'}));
+            E("""()=>{const A1=(m,o)=>{const id=nid()+D.recs.length.toString(36);D.recs.push({id,m,co:D.cur,at:Date.now()-9e8,log:[],...o});return id};const S=[];for(let i=0;i<14;i++)S.push(A1('staff',{n:'John '+i,job:i%2?'დამხმარე მუშა':'მძღოლი (დიდი მანქანის)',dep:i%3?'Ops':'',start:'2026-01-05',haz:i%2?'კი':'არა',lang:'რუსული'}));
             for(const m in M){if(['staff','task','rep'].includes(m))continue;for(let k=0;k<2;k++){const o={};for(const[id,,t,,x={}]of M[m].f){if(t==='sec'||t==='files'||t==='sigs')continue;o[id]=t==='sel'?x.o[k%x.o.length]:t==='multi'?[x.o[k]]:t==='staff'?S[k]:t==='staffm'?S.slice(0,5):t==='date'?iso(k?-5:40):t==='dt'?iso(-k)+'T10:00':t==='num'?'3':t==='score'?String(3+k):t==='checks'?[{q:'Q?',a:'n'}]:'text zz'}A1(m,o)}}
             for(const i of S.slice(0,8)){A1('med',{staff:i,kind:'პერიოდული',date:iso(-300),res:'ვარგისია',next:iso(3)});A1('ppe',{staff:i,items:['ჩაფხუტი'],date:iso(-300),next:iso(-3)})}
             A1('task',{n:'zz',due:iso(2),rep:'ყოველთვიურად',who:'x'});A1('task',{n:'zy',due:iso(-2),done:iso(-1)});A1('file',{n:'gone',del:Date.now()});TEST.slice(0,6).forEach((q,i)=>{co().test=co().test||{};co().test[q[0]]={a:'nyx'[i%3],at:Date.now()}});save();draw();return push()}""");w(1800)
