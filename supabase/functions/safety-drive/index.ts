@@ -24,6 +24,33 @@ const create = async (at: string, meta: unknown, type: string, body: Uint8Array)
   const b = "x" + crypto.randomUUID(), r = await fetch(UP + "?uploadType=multipart&fields=id", { method: "POST", headers: { Authorization: at, "Content-Type": "multipart/related; boundary=" + b }, body: new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\nContent-Type: ${type}\r\n\r\n`, body, `\r\n--${b}--`]) });
   if (!r.ok) { const t = await r.text(); throw new E(r.status === 403 ? 409 : 502, /storageQuota/.test(t) ? "Google Drive სავსეა. გაათავისუფლე ადგილი." : /notFound|File not found/.test(t) ? "საქაღალდე „safety“ Drive-დან წაშლილია. აღადგინე ურნიდან ან გათიშე და თავიდან დააკავშირე Drive." : "ფაილი Drive-ში ვერ აიტვირთა."); } return (await r.json()).id;
 };
+const tdb = (p: unknown) => rpc("safety_tidy", { p }, "Bearer " + KEY, KEY);
+const info = async (at: string, id: string) => { const r = await fetch(`${D3}/${encodeURIComponent(id)}?fields=id,name,parents,trashed`, { headers: { Authorization: at } }); if (r.status === 404) return null; if (!r.ok) throw new E(502, "Google Drive დროებით არ პასუხობს."); const j = await r.json(); return j.trashed ? null : j as { id: string; name: string; parents?: string[] }; };
+const move = async (at: string, id: string, to: string, from: string, name?: string) => { const r = await fetch(`${D3}/${encodeURIComponent(id)}?` + new URLSearchParams({ fields: "id", addParents: to, removeParents: from }), { method: "PATCH", headers: { Authorization: at, "Content-Type": "application/json" }, body: JSON.stringify(name ? { name } : {}) }); if (!r.ok) throw new E(502, "ფაილი საქაღალდეში ვერ გადავიდა."); };
+// ფაილების დალაგება: ტაბი / თანამშრომელი ან სახე. არაფერი იშლება; რაც მომხმარებელმა თვითონ გადაიტანა, ადგილზე რჩება.
+const tidy = async (co: string) => {
+  const d = await tdb({ do: "start", co }); if (!d.enc) return { left: 0, busy: !!d.busy };
+  try {
+    const at = await access(d, co), base = await info(at, d.folder); if (!base) throw new E(409, "კომპანიის საქაღალდე Drive-ში წაშლილია.");
+    if (!d.root) {
+      let root = base.parents?.[0] || ""; const sh = d.shared && d.shared !== root ? await info(at, d.shared) : null;
+      if (root && sh) { await move(at, d.folder, sh.id, root); root = sh.id; }
+      await tdb({ do: "root", co, root });
+    }
+    const ok = new Map<string, string>(), known = new Set<string>([d.folder, ...Object.values(d.dirs as Record<string, string>)]);
+    const dir = async (path: string): Promise<string> => {
+      if (!path) return d.folder; if (ok.has(path)) return ok.get(path)!; const i = path.lastIndexOf("/"), up = await dir(i < 0 ? "" : path.slice(0, i));
+      let id = d.dirs[path] || ""; if (!id || !(await info(at, id))) { id = await folder(at, path.slice(i + 1), up); await tdb({ do: "dir", co, path, id }); known.add(id); }
+      ok.set(path, id); return id;
+    };
+    for (const f of d.files) {
+      const x = await info(at, f.drive), from = x?.parents?.[0] || "";
+      if (x && known.has(from)) { const to = await dir(f.dir); if (to !== from) await move(at, f.drive, to, from, /^\d{4}-\d\d-\d\d /.test(x.name) ? undefined : f.name); }
+      await tdb({ do: "moved", co, id: f.id, dir: f.dir });
+    }
+    return { left: d.n - d.files.length };
+  } finally { await tdb({ do: "end", co }); }
+};
 const TYPES = /^(image\/(png|jpeg|gif|webp)|application\/pdf)$/;
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -43,12 +70,14 @@ Deno.serve(async (req: Request) => {
       const t = TYPES.test(req.headers.get("x-type") || "") ? req.headers.get("x-type")! : "application/octet-stream", name = (q.get("name") || "file").slice(0, 190);
       await srv({ do: "add", co, id, uid: c.uid, name, type: t, size: body.length, drive: await create(at, { name, parents: [d.folder] }, t, body) }); return out(200, { id });
     }
-    const b = await req.json(), k = await check(String(b.co || ""), "admin");
+    const b = await req.json(); if (b.a === "tidy") { await check(String(b.co || ""), "bk"); return out(200, await tidy(String(b.co))); }
+    const k = await check(String(b.co || ""), "admin");
     if (b.a === "url") return out(200, { url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: CID, redirect_uri: String(b.redirect), response_type: "code", scope: "openid email " + SCOPE, access_type: "offline", prompt: "consent", state: String(b.state) }) });
     if (b.a === "finish") {
       const r = await goog({ grant_type: "authorization_code", code: String(b.code), redirect_uri: String(b.redirect) }); if (!r.ok || !r.j.refresh_token) throw new E(400, "Google-მა დაკავშირება არ დაადასტურა. სცადე თავიდან."); if (!String(r.j.scope).split(" ").includes(SCOPE)) throw new E(400, "დაკავშირებისას მონიშნე Google Drive-ის ნებართვაც.");
       const p = r.j.id_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"), email = JSON.parse(new TextDecoder().decode(un(p + "=".repeat((4 - p.length % 4) % 4)))).email, at = "Bearer " + r.j.access_token;
-      const cur = await srv({ do: "get", co: b.co }).catch(() => null), f = cur && cur.email === email ? cur.folder : await folder(at, k.n || "კომპანია", await folder(at, "safety"));
+      const cur = await srv({ do: "get", co: b.co }).catch(() => null); let f = cur && cur.email === email ? cur.folder : "";
+      if (!f) { const sh = (await tdb({ do: "shared", co: b.co, email })).root, up = sh && await info(at, sh); f = await folder(at, k.n || "კომპანია", up ? up.id : await folder(at, "safety")); }
       await srv({ do: "save", co: b.co, uid: k.uid, email, enc: await enc(r.j.refresh_token, b.co), folder: f }); return out(200, { email });
     }
     if (b.a === "off") { const d = await srv({ do: "get", co: b.co }).catch(() => null); if (d) await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", body: new URLSearchParams({ token: await dec(d.enc, b.co) }) }).catch(() => {}); await rpc("safety_api", { a: "drive-off", p: { co: b.co } }, auth, ANON); return out(200, {}); }
