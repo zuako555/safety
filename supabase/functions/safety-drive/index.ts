@@ -26,17 +26,21 @@ const create = async (at: string, meta: unknown, type: string, body: Uint8Array)
 };
 const tdb = (p: unknown) => rpc("safety_tidy", { p }, "Bearer " + KEY, KEY);
 const info = async (at: string, id: string) => { const r = await fetch(`${D3}/${encodeURIComponent(id)}?fields=id,name,parents,trashed`, { headers: { Authorization: at } }); if (r.status === 404) return null; if (!r.ok) throw new E(502, "Google Drive დროებით არ პასუხობს."); const j = await r.json(); return j.trashed ? null : j as { id: string; name: string; parents?: string[] }; };
-const move = async (at: string, id: string, to: string, from: string, name?: string) => { const r = await fetch(`${D3}/${encodeURIComponent(id)}?` + new URLSearchParams({ fields: "id", addParents: to, removeParents: from }), { method: "PATCH", headers: { Authorization: at, "Content-Type": "application/json" }, body: JSON.stringify(name ? { name } : {}) }); if (!r.ok) throw new E(502, "ფაილი საქაღალდეში ვერ გადავიდა."); };
+const move = async (at: string, id: string, to: string, from: string, name?: string) => { const r = await fetch(`${D3}/${encodeURIComponent(id)}?` + new URLSearchParams({ fields: "id", ...(to !== from ? { addParents: to, removeParents: from } : {}) }), { method: "PATCH", headers: { Authorization: at, "Content-Type": "application/json" }, body: JSON.stringify(name ? { name } : {}) }); if (!r.ok) throw new E(502, "ფაილი საქაღალდეში ვერ გადავიდა."); };
 // ფაილების დალაგება: ტაბი / თანამშრომელი ან სახე. არაფერი იშლება; რაც მომხმარებელმა თვითონ გადაიტანა, ადგილზე რჩება.
 const tidy = async (co: string) => {
   const d = await tdb({ do: "start", co }); if (!d.enc) return { left: 0, busy: !!d.busy };
   try {
     const at = await access(d, co), base = await info(at, d.folder); if (!base) throw new E(409, "კომპანიის საქაღალდე Drive-ში წაშლილია.");
-    if (!d.root) {
-      let root = base.parents?.[0] || ""; const sh = d.shared && d.shared !== root ? await info(at, d.shared) : null;
+    let root = d.root || "";
+    if (!root) {
+      root = base.parents?.[0] || ""; const sh = d.shared && d.shared !== root ? await info(at, d.shared) : null;
       if (root && sh) { await move(at, d.folder, sh.id, root); root = sh.id; }
       await tdb({ do: "root", co, root });
     }
+    if (d.rename) { if (base.name !== d.rename) await move(at, d.folder, root, root, d.rename); await tdb({ do: "root", co, name: d.rename }); }
+    // ამავე Google ანგარიშის დანარჩენი კომპანიები იმავე საქაღალდეში
+    if (root) for (const s of d.sibs || []) { const x = await info(at, s.folder), from = x?.parents?.[0] || ""; if (x && (from !== root || x.name !== s.name)) await move(at, s.folder, from ? root : "", from, s.name); await tdb({ do: "root", co: s.co, root, name: s.name }); }
     const ok = new Map<string, string>(), known = new Set<string>([d.folder, ...Object.values(d.dirs as Record<string, string>)]);
     const dir = async (path: string): Promise<string> => {
       if (!path) return d.folder; if (ok.has(path)) return ok.get(path)!; const i = path.lastIndexOf("/"), up = await dir(i < 0 ? "" : path.slice(0, i));

@@ -43,6 +43,14 @@ with P() as p:
     use(ids[0]);tidy();co=[x for x in get('/tree') if x[0] in('z:/safety/ერთი','z:/safety/ორი')];P2=sql("select count(distinct root) from safety.drives where email='z'");ck('one shared root',(P2,len(co)),('1',2))
     par=E("1");use(ids[2]);add('file',{'n':'q','kind':'აქტი'},'q.pdf');w(5500);ck('other account separate',f'q:/safety/სამი/სხვა დოკუმენტები/აქტი/{d} q.pdf' in tree())
     i4=E("async()=>(await api('s-new',{c:{n:'ოთხი',cnt:'1'},self:true})).id");conn(i4,'z');ck('new company reuses root',len([x for x in get('/tree') if x[0]=='z:/safety']),2)
+    # opening ONE company gathers all of the account, and a renamed company renames its folder
+    i5=[E("async n=>(await api('s-new',{c:{n,cnt:'1'},self:true})).id",n) for n in('ა1','ა2','ა3')]
+    for x in i5: conn(x,'k')
+    F=lambda x:sql(f"select folder from safety.drives where co='{x}'");P=lambda:{x[2]:x[0] for x in get('/tree')}
+    old=[r[2] for r in get('/tree') if r[0]=='k:/safety'];ck('no root known yet',len(old),3);E('enter()');w(800);use(i5[1]);w(4500);t=P()
+    ck('all three in one',len({t[F(x)].rsplit('/',1)[0] for x in i5})==1 and [t[F(x)].split('/')[-1] for x in i5]==['ა1','ა2','ა3']);ck('one root id',sql("select count(distinct root) from safety.drives where email='k'"),'1')
+    E("async()=>{co().n='ახალი / სახელი';await push()}");use(i5[0]);w(4500);ck('renamed',P()[F(i5[1])].split('/')[-1],'ახალი - სახელი');n=len(get('/tree'));use(i5[2]);w(3500);ck('stable',len(get('/tree')),n)
+    ck('other account untouched',P()[F(ids[2])].startswith('q:/safety/'))
     ck('claims released',sql("select count(*) from safety.drives where tidy_at is not null"),'0')
     ck('client cannot call',E("async()=>{try{await post('/rest/v1/rpc/safety_tidy',{p:{}},await bearer());return 1}catch(e){return e.code}}")in(403,404))
     g.screenshot(path='x.png')
