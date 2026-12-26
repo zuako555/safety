@@ -1570,5 +1570,19 @@
 "გაყიდვები":["Sales","Продажи"],
 "ტექნიკური სამსახური":["Technical service","Техническая служба"],
 "ამის მიხედვით ფაილი Google Drive-ში თავის პაპკაში ჩავა. საკუთარი სახელისთვის აირჩიე „სხვა“.":["This decides which Google Drive folder the file goes into. For your own name choose \"Other\".","По этому файл попадёт в свою папку Google Drive. Для своего названия выберите «Другое»."],
-"ჯერ აირჩიე სახე: რა დოკუმენტია ეს?":["Choose the type first: what document is this?","Сначала выберите вид: что это за документ?"]
+"ჯერ აირჩიე სახე: რა დოკუმენტია ეს?":["Choose the type first: what document is this?","Сначала выберите вид: что это за документ?"],
+"ორ ენაზე":["Two languages","На двух языках"],
+"ითარგმნება…":["Translating…","Переводится…"],
+"შეავსე ქართულად და აირჩიე ენა: ტექსტი ითარგმნება. ქართული ორიგინალი რჩება.":["Fill it in in Georgian and choose a language: the text is translated. The Georgian original is kept.","Заполните на грузинском и выберите язык: текст переведётся. Грузинский оригинал сохраняется."],
+"თარგმანი მოძველდა":["The translation is out of date","Перевод устарел"],
+"ქართული ტექსტი მერე შეიცვალა.":["the Georgian text was changed later.","грузинский текст изменён позже."],
+"თავიდან თარგმნა":["Translate again","Перевести заново"],
+"კომპანიის სახელი ამ ენაზე ჯერ არ წერია. სახელს პროგრამა არ თარგმნის.":["The company name is not written in this language yet. The program does not translate the name.","Название компании на этом языке ещё не указано. Название программа не переводит."],
+"სახელის ჩაწერა":["Enter the name","Вписать название"],
+"ითარგმნა. გადახედე ტექსტს.":["Translated. Please check the text.","Переведено. Проверьте текст."],
+"ამ თვის თარგმნის ლიმიტი ამოიწურა. მომავალ თვეში განახლდება.":["This month's translation limit is used up. It renews next month.","Лимит перевода на этот месяц исчерпан. Обновится в следующем месяце."],
+"ტექსტი ძალიან გრძელია.":["The text is too long.","Текст слишком длинный."],
+"თარგმნა ჯერ არ არის გამართული.":["Translation is not set up yet.","Перевод ещё не настроен."],
+"თარგმნა ამ კომპანიაში ჩართული არ არის.":["Translation is not turned on for this company.","Перевод для этой компании не включён."],
+"Google-მა ვერ თარგმნა. სცადე ცოტა ხანში.":["Google could not translate. Try again shortly.","Google не смог перевести. Попробуйте чуть позже."]
 }
