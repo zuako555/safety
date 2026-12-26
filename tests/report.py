@@ -37,12 +37,14 @@ with P() as p:
     ck('draft','ბრმა ზონები' in g.input_value('#rx-hi-ka'));g.fill('#rx-lo-en','Lighting repair pending.');g.locator('#rx-lo-ka').click();w(500);g.locator('h1').click();w(900);ck('text saved',sql("select data->'tx'->'lo'->>'en' from safety.records where m='rep' and data->>'ym'='2026-12'"),'Lighting repair pending.')
     ck('other half kept','სანათი' in g.input_value('#rx-lo-ka'))
     E('scrollTo(0,0)');w(4000);g.screenshot(path='r1.png',full_page=True)
+    ck('empty work not in doc','შესრულებული სამუშაო' not in E("rpDoc('2026-12')"));g.fill('#rx-wk-ka','500 ხის ყუთის აწყობა');g.fill('#rx-wk-en','500 wooden boxes assembled');g.locator('h1').click();w(600)
+    ck('reminder',E("(()=>{const o=[];rpDue((d,t,m,i)=>o.push(i));return o.includes(rpNow())})()"));g.goto(U+'#plan');w(400);c('rprem');w(400);ck('reminder opens report',(g.locator('.rn').count()>30,E('!!W')),(True,False));E("rpYM='2026-12';draw()");w(300)
     # document
-    c('rpdoc');w(300);t=g.inner_text('#paper');ck('doc',all(x in t for x in['შპს ნიმუში','Sample LLC','04.08.2024','DECEMBER'.title()+' 2026','Lighting repair']) and not any(x in t for x in['APM','Internal','Submit by']))
+    c('rpdoc');w(300);t=g.inner_text('#paper');ck('doc',all(x in t for x in['შპს ნიმუში','Sample LLC','04.08.2024','DECEMBER'.title()+' 2026','Lighting repair','500 ხის ყუთის','500 wooden']) and not any(x in t for x in['APM','Internal','Submit by']))
     with g.expect_download() as d: c('word')
     d.value.save_as('report.docx');c('x')
     # lock: later records do not change it, but unlocked later months use the locked figure
-    c('rplock');c('rplock');w(700);E("AD('brief',{kind:XB[0],date:'2026-12-20',topic:'გვიან',staff:S,who:'ნ'});draw()");w(300);ck('locked',v()['tbt'],[3,16,43]);ck('locked in totals',E("rpModel('2027-01').v.tbt[2]"),43);ck('locked inputs',g.locator('#rx-hi-ka').is_disabled());g.screenshot(path='r4.png')
+    c('rplock');c('rplock');w(700);E("AD('brief',{kind:XB[0],date:'2026-12-20',topic:'გვიან',staff:S,who:'ნ'});draw()");w(300);ck('no reminder once locked',E("(()=>{const o=[];rpDue((d,t,m,i)=>o.push(i));return o.includes('2026-12')})()"),False);ck('locked',v()['tbt'],[3,16,43]);ck('locked in totals',E("rpModel('2027-01').v.tbt[2]"),43);ck('locked inputs',g.locator('#rx-hi-ka').is_disabled());g.screenshot(path='r4.png')
     c('rpopen');w(300);ck('reopened',v()['tbt'],[4,17,44])
     g.reload();w(1500);E("rpYM='2026-12';draw()");ck('persisted',v()['hrs'],[280,598,1280])
     # preset record from the missing list

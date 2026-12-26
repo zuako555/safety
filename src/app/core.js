@@ -25,7 +25,7 @@ for(const r of recs('task'))for(const x of M.task.due(r))add(x[0],x[1],'task',r.
 const on=staffOn();for(const p of on){const b=recs('brief').filter(r=>!XB.includes(r.kind)&&(r.staff||[]).includes(p.id));if(!b.length)add(p.start||iso(0),'ინსტრუქტაჟი არ ჩატარებულა: '+p.n,'brief','new',0,{g:'ინსტრუქტაჟი არ ჩატარებულა',p:p.id,pre:{kind:'შესავალი'}});else for(const[g,t]of[[b.filter(r=>!['მიზნობრივი','სახანძრო'].includes(r.kind)),'ინსტრუქტაჟი'],[b.filter(r=>r.kind==='სახანძრო'),'სახანძრო ინსტრუქტაჟი']]){const l=g.sort((a,z)=>z.date>a.date?1:z.date<a.date?-1:z.at-a.at)[0];if(l&&l.next)add(l.next,`განმეორებითი ${t}: ${p.n}`,'brief','new',0,{g:'განმეორებითი '+t,p:p.id,pre:{kind:t==='ინსტრუქტაჟი'?'განმეორებითი':'სახანძრო'}})}}
 if(c.rev&&recs('risk').length){const v=[...recs('review').map(r=>r.date),isoD(new Date(Math.min(...recs('risk').map(r=>r.at))))].sort().at(-1),d=new Date(v+'T12:00');d.setDate(d.getDate()+ +c.rev);add(isoD(d),'რისკის შეფასების გადახედვა','review','new')}
 for(const q of TEST){const a=(c.test||{})[q[0]];if(a&&a.a==='n')add(isoD(new Date(a.at+q[6]*DAY)),q[4],q[5],'gap')}
-return o.sort((a,b)=>a.d-b.d)};
+rpDue(add);return o.sort((a,b)=>a.d-b.d)};
 const gaps=()=>{const c=co(),g=[],A=(t,h,b)=>g.push([t,h,b]),st=staffOn(),rk=recs('risk');
 if(!st.length)A('დაამატე თანამშრომლები','სხვა ყველაფერი აქედან იწყება','staff');
 const ans=Object.keys(c.test||{}).length;if(ans<TEST.length)A('გაიარე მზადყოფნის ტესტი',`${ans} / ${TEST.length} კითხვა`,'test');
@@ -44,7 +44,7 @@ const PG={home:['მთავარი','home','g'],test:['მზადყოფ
 const B=(a,t,v='',c='',x='')=>`<button type="button" data-a="${a}" data-v="${esc(v)}" class="${c}" ${x}>${t}</button>`;
 const tag=s=>s?`<span class="tag ${s[1]||''}">${esc(s[0])}</span>`:'';
 const when=x=>{const n=Date.now(),d=x.d-n;if(x.h){const m=Math.floor(Math.abs(d)/6e4);return d<0?`გადაცილებულია ${Math.floor(m/60)} სთ`:`დარჩა ${Math.floor(m/60)} სთ ${m%60} წთ`}const a=new Date(x.d);a.setHours(0,0,0,0);const b=new Date();b.setHours(0,0,0,0);const k=Math.round((a-b)/DAY);return k<0?`${-k} დღით გადაცილებული`:k===0?'დღეს':k===1?'ხვალ':`${k} დღეში`};
-const dueLi=x=>`<li class="${x.d<new Date()?'late':x.d-Date.now()<7*DAY?'soon':''}"><div class="dt"><b>${p2(x.d.getDate())}.${p2(x.d.getMonth()+1)}</b><span>${when(x)}</span></div><div>${esc(x.t)}<br><small>${esc(M[x.m].t)}</small></div><div class="row">${x.id==='gap'?B('gapdone','გაკეთდა',TEST.find(q=>q[4]===x.t)[0])+B('go','გახსნა',x.m):x.id==='new'?x.p?B('one','შევსება',x.p+':'+(x.pre?.kind||''),'p'):B('new','შევსება',x.m,'p'):B('open','გახსნა',x.m+'/'+x.id)}</div></li>`;
+const dueLi=x=>`<li class="${x.d<new Date()?'late':x.d-Date.now()<7*DAY?'soon':''}"><div class="dt"><b>${p2(x.d.getDate())}.${p2(x.d.getMonth()+1)}</b><span>${when(x)}</span></div><div>${esc(x.t)}<br><small>${esc(M[x.m].t)}</small></div><div class="row">${x.id==='gap'?B('gapdone','გაკეთდა',TEST.find(q=>q[4]===x.t)[0])+B('go','გახსნა',x.m):x.id==='new'?x.p?B('one','შევსება',x.p+':'+(x.pre?.kind||''),'p'):B('new','შევსება',x.m,'p'):x.m==='rep'?B('rprem','გახსნა',x.id,'p'):B('open','გახსნა',x.m+'/'+x.id)}</div></li>`;
 const V={
 home(){const c=co(),[l,s,m3,m4]=plan4(),d=[...l,...s,...m3,...m4],g=gaps(),sc=score(),k=D.ch>15||D.bk&&Date.now()-D.bk>7*DAY||!D.bk&&D.ch>5;
 return `<section class="hero ${l.length?'h-bad':s.length?'h-mid':'h-ok'}"><div><h1>${l.length?`${l.length} საქმეს ვადა გაუვიდა`:s.length?`ამ კვირაში ${s.length} საქმეა`:g.length?'ვადაგადაცილებული არაფერია':'ყველაფერი წესრიგშია'}</h1><p>${esc(c.n)}${c.sect?', '+esc(c.sect):''}</p></div><div class="ring"><b>${sc===null?'?':sc+'%'}</b><span>მზადყოფნა ინსპექციისთვის</span>${B('go',sc===null?'ტესტის დაწყება':'ტესტის ნახვა','test')}</div></section>
@@ -115,7 +115,7 @@ const navTo=()=>{const n=$('nav'),a=n.querySelector('a.on');if(!a||!n.offsetPare
 let navR='';const navSync=()=>{const r=route().split('/')[0];if(navR!==r){navR=r;navTo()}};
 const kick=k=>GRP[k]!==undefined?G[GRP[k]]:'';
 const draw=()=>{const c=co(),r=route();if(!c.id){$('nav').innerHTML='';$('main').innerHTML=vStart();return}
-const[m,id]=r.split('/');if(id&&M[m]){if(!W||W.m!==m||W.id!==id){if(id==='new'){if(!W||W.m!==m||!W.isNew)W=mkW(m)}else{const o=rec(id);if(!o||o.del){location.hash=m;return}W={m,id,r:JSON.parse(JSON.stringify(o)),old:o}}}}else W=null;
+const[m,id]=r.split('/');if(id&&M[m]&&m!=='rep'){if(!W||W.m!==m||W.id!==id){if(id==='new'){if(!W||W.m!==m||!W.isNew)W=mkW(m)}else{const o=rec(id);if(!o||o.del){location.hash=m;return}W={m,id,r:JSON.parse(JSON.stringify(o)),old:o}}}}else W=null;
 const l=plan4()[0].length,ni=(k,t,ic,s,n)=>`<a href="#${k}" class="${m===k||m==='task'&&k==='plan'||m==='review'&&k==='risk'?'on" aria-current="page':''}">${ico(ic,s)}<span>${esc(t)}</span>${n?`<b>${n}</b>`:''}</a>`;
 $('nav').innerHTML=NB('',['home','test','plan','pack',...(shown('rep')?['rep']:[])].map(k=>ni(k,...PG[k],k==='plan'?l:0)).join(''))+G.map((g,i)=>{const ms=Object.keys(GRP).filter(x=>GRP[x]===i&&shown(x));return NB(g,ms.map(x=>ni(x,M[x].t,M[x].ic,M[x].shape)).join(''))}).join('')+NB('სისტემა',['cos','set','bin'].map(k=>ni(k,...PG[k])).join(''));
 $('cosel').innerHTML=D.cos.filter(x=>!x.off||x===c).map(x=>`<option value="${x.id}"${x===c?' selected':''}>${esc(x.n)}</option>`).join('');$('cosel').hidden=false;
