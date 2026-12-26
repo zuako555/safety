@@ -107,9 +107,26 @@ header #lgs{width:auto;flex:none;padding:9px 6px}.trw body{visibility:hidden}
 @media(max-width:700px){.rr:not(.rb3){grid-template-columns:repeat(4,minmax(0,1fr))}.rr:not(.rb3)>:first-child{grid-column:1/-1}.rh:not(.rb3)>span{display:none}.rr:not(.rb3)>span::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);overflow-wrap:anywhere}.rn{min-width:0;width:100%}.rb3{grid-template-columns:minmax(0,1fr) 84px 84px}.rpt select,.rpt input{flex:1 1 55%}}
 '''
 css+='\n.gl{display:grid;gap:6px;justify-items:start;margin:10px 0}.gl button b{font-size:20px;margin-right:8px;color:var(--link)}\n'
+# კონტრაქტორის ნებართვები: ცალკე მოდული (ptw.js); აქ მხოლოდ მიერთების წერტილებია
+ui=sub(ui,[("async function enter(){const r=await api('me')","async function enter(){await ptwIn();const r=await api('me')"),("setTpl();if(!ME)return draw();","setTpl();if(!ME)return draw();await ptwMine();"),
+("const boot=async()=>{const h=location.hash;","const boot=async()=>{if(await ptwBoot())return;const h=location.hash;"),
+("addEventListener('hashchange',e=>{if(location.hash.startsWith('#t-'))","addEventListener('hashchange',e=>{if(/^#[kp]-/.test(location.hash)){e.stopImmediatePropagation();return location.reload()}if(location.hash.startsWith('#t-'))"),
+("if(!ME||au==='tok'||au==='reg')","if(!ME||au==='tok'||au==='reg'||au==='ptw')"),
+("$('ob').hidden=false;$('nav').insertAdjacentHTML('beforeend',OUT);","$('ob').hidden=false;ptNav();$('nav').insertAdjacentHTML('beforeend',OUT);"),
+("document.body.classList.remove('nav');\n","ptNav();document.body.classList.remove('nav');\n"),
+("$('main').innerHTML=['cos','me'].includes(k)","$('main').innerHTML=PT.cos.length&&(k==='ptw'||k==='home'&&!D.cur&&!D.wait&&!ME.super)?V.ptw():['cos','me'].includes(k)"),
+("t=await trAdm({}),n=","t=await trAdm({}),pw=await ptwAdm({}),n="),
+("ლიმიტი ერთ კომპანიაზეა.</p>","ლიმიტი ერთ კომპანიაზეა.</p><label class=\"ck\"><input type=\"checkbox\" id=\"smpw\" ${pw.on.includes(i)?'checked':''}> კონტრაქტორის ნებართვები: დაფები და დამტკიცება</label>"),
+("const t=$('smtr').checked;","const t=$('smtr').checked,pw=$('smpw').checked;"),
+("let au='login'","AU.ptw=auPtw;let au='login'"),("await trAdm({co:i,on:t})","await trAdm({co:i,on:t});await ptwAdm({co:i,on:pw});await ptwMine()"),("const AC={","const AC={'ptw-on':'ჩართო კონტრაქტორის ნებართვები','ptw-off':'გათიშა კონტრაქტორის ნებართვები',")])
+css+='''
+.ptgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}.pts{display:grid;gap:10px}.ptc{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;align-content:start}.ptc>.row{margin-top:auto;align-self:end}.ptt{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:flex-start}.ptt>:first-child{flex:1 1 180px;overflow-wrap:anywhere}
+.ptap li{display:flex;gap:8px;align-items:baseline;padding:2px 0}.ptap li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);flex:none}.ptap .y::before{background:#1c8a4c;border-color:#1c8a4c}.ptap .n::before{background:#b80f27;border-color:#b80f27}.ptw{background:var(--yel);color:#10202f;padding:10px 14px;border-radius:6px}.ptn{background:#b80f27;color:#fff;padding:10px 14px;border-radius:6px;overflow-wrap:anywhere}
+.ptbs b{background:#b80f27;color:#fff;border-radius:12px;padding:0 8px;font-size:14px}.pttb{border-collapse:collapse;width:100%}.pttb td,.pttb th{padding:8px;border-top:1px solid var(--line);text-align:center}.pttb td:first-child,.pttb th:first-child{text-align:start}.ptph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ptph figure{margin:0}.ptph img{width:100%;min-height:90px;background:var(--soft);border-radius:6px}.ptg .lay{display:block}.ptg nav{display:none}.ptg main{margin:auto}
+'''
 import json
 dic=json.load(open('i18n/dict.json'));RUR='const RUR='+json.dumps({k:v[1] for k,v in dic.items() if '{' not in k and ("'"+k+"'") in R(A+'rep.js')},ensure_ascii=False)+';\n'
-js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+RUR+R(A+'rep.js')+R(A+'i18n.js')+ui
+js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+RUR+R(A+'rep.js')+R(A+'ptw.js')+R(A+'i18n.js')+ui
 assert 'api.php' not in js, js[js.index('api.php')-100:][:200]
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 shutil.copy('privacy.html',D)
