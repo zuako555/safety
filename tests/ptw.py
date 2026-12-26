@@ -60,7 +60,7 @@ with P() as p:
     R(F);c(F,'ptv');F.wait_for_timeout(600);ck('photo visible to fire',F.evaluate("[...document.querySelectorAll('.ptph img')].every(i=>i.naturalWidth>0)"));F.screenshot(path='p_card.png');c(F,'x');c(F,'ptclose');F.check('#ptsn');c(F,'ptok');ck('link ended',sql("select link||why from safety.ptw_con")[:5],'false')
     G.reload();G.wait_for_timeout(900);ck('guest sees cancelled',G.inner_text('h1'),'წვდომა გაუქმებულია');ck('no writes after end',G.evaluate("ptg({a:'w',n:'x',j:'y',cert:'2030-01-01'}).then(r=>r.off)"),True)
     # new link: old dies, PIN lockout
-    R(N);c(N,'ptlink');c(N,'ptok');K2=lk(N);c(N,'x');G.goto(U);G.goto(K);G.wait_for_timeout(700);ck('old link dead',G.inner_text('h1'),'ლინკი არ გაიხსნა')
+    R(N);N.click('details[data-ptarc] summary');c(N,'ptlink');c(N,'ptok');K2=lk(N);c(N,'x');G.goto(U);G.goto(K);G.wait_for_timeout(700);ck('old link dead',G.inner_text('h1'),'ლინკი არ გაიხსნა')
     H=new();H.goto(K2);H.fill('#gp','1111');H.fill('#gp2','1111');c(H,'ptpin');Z=new();Z.goto(K2);Z.wait_for_selector('#gp')
     for _ in range(5):Z.fill('#gp','0000');c(Z,'ptpin',w=250)
     ck('locked even with right PIN',Z.evaluate("()=>{PT.g.pin='1111';return ptg({a:'open'}).catch(e=>e.message)}"),'ბევრი არასწორი მცდელობა იყო. სცადე 15 წუთში.')
