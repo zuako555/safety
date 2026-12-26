@@ -100,21 +100,24 @@ ui=sub(ui,[("<hr><p>პირველად ხარ?","${gBtn()}<hr><p>პი
 ("<div>${B('relogin','გაგრძელება','','p')}</div>`);","<div>${B('relogin','გაგრძელება','','p')}</div>${gBtn('','Google-ით გაგრძელებისას გვერდი თავიდან იხსნება და ბოლო შეუნახავი ცვლილება შეიძლება დაიკარგოს.')}`);"),
 ("try{await enter();await gdBack()}","try{if(await glBack())return;await enter();await gdBack()}")])
 css+='''
+header #lgs{width:auto;flex:none;padding:9px 6px}.trw body{visibility:hidden}
 .rpt select,.rpt input{width:auto}.rr{display:grid;grid-template-columns:minmax(0,1fr) 90px 130px 130px 130px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.rr>span{text-align:center}.rh{border:0;border-bottom:2px solid var(--blue);font-size:14px;color:var(--mut)}.rh h2{color:var(--ink)}.rh+.rr{border-top:0}
 .rn{min-width:76px;justify-content:center;flex-direction:column;gap:0;font-weight:700;font-size:18px;padding:6px 10px}.rn small{font-size:12px}.rn.rb{background:#ffdd57;border-color:#ffdd57;color:#10202f}.rn.rb small{color:#10202f}.note ul{list-style:disc;padding-left:20px}.rx{display:grid;gap:8px}.rpl{display:grid;max-height:40vh;overflow:auto}.rpl a{padding:10px 0;border-top:1px solid var(--line);color:var(--link)}.rb3{grid-template-columns:minmax(0,1fr) 120px 120px}
 @media(max-width:700px){.rr:not(.rb3){grid-template-columns:repeat(4,minmax(0,1fr))}.rr:not(.rb3)>:first-child{grid-column:1/-1}.rh:not(.rb3)>span{display:none}.rr:not(.rb3)>span::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);overflow-wrap:anywhere}.rn{min-width:0;width:100%}.rb3{grid-template-columns:minmax(0,1fr) 84px 84px}.rpt select,.rpt input{flex:1 1 55%}}
 '''
 css+='\n.gl{display:grid;gap:6px;justify-items:start;margin:10px 0}.gl button b{font-size:20px;margin-right:8px;color:var(--link)}\n'
-js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+R(A+'rep.js')+ui
+import json
+dic=json.load(open('i18n/dict.json'));RUR='const RUR='+json.dumps({k:v[1] for k,v in dic.items() if '{' not in k and ("'"+k+"'") in R(A+'rep.js')},ensure_ascii=False)+';\n'
+js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+RUR+R(A+'rep.js')+R(A+'i18n.js')+ui
 assert 'api.php' not in js, js[js.index('api.php')-100:][:200]
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 shutil.copy('privacy.html',D)
 for f in os.listdir('lib'):shutil.copy('lib/'+f,D)
-open(D+'/app.js','w').write(js);open(D+'/style.css','w').write(css);open(D+'/config.js','w').write(f'self.SAFETY={{url:{SB!r},key:{KEY!r}}};\n');open(D+'/.nojekyll','w').write('')
-v=hashlib.sha256((js+css+SB+KEY).encode()).hexdigest()[:10]
+open(D+'/app.js','w').write(js);open(D+'/lang.js','w').write('self.SAFETY_LANG='+json.dumps(dic,ensure_ascii=False,separators=(',',':'))+';\n');open(D+'/style.css','w').write(css);open(D+'/config.js','w').write(f'self.SAFETY={{url:{SB!r},key:{KEY!r}}};\n');open(D+'/.nojekyll','w').write('')
+v=hashlib.sha256((js+css+SB+KEY+json.dumps(dic)).encode()).hexdigest()[:10]
 open(D+'/index.html','w').write(f'''<!DOCTYPE html>
 <html lang="ka"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src 'self' data: {SB}; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>შრომის უსაფრთხოება</title><link rel="stylesheet" href="style.css?{v}"></head><body>
-<header><button type="button" id="mb" data-a="menu" hidden>მენიუ</button><b>შრომის უსაფრთხოება</b><span id="net"></span><select id="cosel" aria-label="კომპანია" hidden></select><button type="button" id="ub" data-a="go" data-v="me" title="ჩემი ანგარიში" hidden></button><button type="button" id="ob" data-a="logout" hidden>გასვლა</button></header>
+<header><button type="button" id="mb" data-a="menu" hidden>მენიუ</button><b>შრომის უსაფრთხოება</b><span id="net"></span><select id="cosel" aria-label="კომპანია" hidden></select><select id="lgs" aria-label="Language" data-nt></select><button type="button" id="ub" data-a="go" data-v="me" title="ჩემი ანგარიში" hidden></button><button type="button" id="ob" data-a="logout" hidden>გასვლა</button></header>
 <div class="lay"><nav id="nav" aria-label="მთავარი მენიუ"></nav><main id="main"></main></div><dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <script src="config.js?{v}"></script><script src="app.js?{v}"></script></body></html>
 ''');print('built',v,len(js))
