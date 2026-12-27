@@ -12,7 +12,7 @@ const changed=()=>{const m=new Map;for(const r of D.recs)if(r.co===D.cur){const 
 const todo=()=>[...changed()].filter(([i,j])=>BAD[i]?.j!==j);
 const pending=()=>!!D.cur&&['admin','spec'].includes(ROLE)&&(todo().length>0||cdat(co())!==CSN||Object.keys(SN).some(i=>!rec(i)));
 async function push(){if(!D.cur||!['admin','spec'].includes(ROLE))return;if(busy){again=true;return}busy=true;again=false;const cid=D.cur;try{for(let g=0;g<50;g++){
-const all=todo().slice(0,150),ids=new Set(D.recs.map(r=>r.id)),del=Object.keys(SN).filter(i=>!ids.has(i)),cj=cdat(co());if(!all.length&&!del.length&&cj===CSN)break;net('ინახება…');
+const all=todo().slice(0,150),ids=new Set(D.recs.map(r=>r.id)),del=Object.keys(SN).filter(i=>!ids.has(i)).map(i=>[i,+(JSON.parse(SN[i]).m==='staff')]).sort((a,b)=>a[1]-b[1]).slice(0,100).map(x=>x[0]),cj=cdat(co());if(!all.length&&!del.length&&cj===CSN)break;net('ინახება…');
 const r=await api('push',{co:cid,recs:all.map(([i,j])=>({v:VR[i]||0,d:JSON.parse(j)})),del,...(cj!==CSN?{c:JSON.parse(cj),cv:CV}:{}),dues:dues().map(x=>[isoD(x.d),x.t])});if(D.cur!==cid)return;
 const am=new Map(all);for(const[i,j]of all)if(r.v[i]){VR[i]=r.v[i];SN[i]=j;delete BAD[i]}
 for(const b of r.bad||[])if(am.has(b.id))BAD[b.id]={j:am.get(b.id),t:b.t};else if(SN[b.id]&&!rec(b.id))D.recs.push(JSON.parse(SN[b.id]));for(const i of del)if(!rec(i))delete SN[i];
