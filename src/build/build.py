@@ -14,7 +14,7 @@ const bearer=async force=>{let s=ses.get();if(!s)throw bad('შედი სი�
 const login=async(email,password)=>{try{ses.set(await post('/auth/v1/token?grant_type=password',{email:email.trim().toLowerCase(),password}))}catch(e){throw e.code===429?bad('ბევრი მცდელობა იყო. სცადე ცოტა ხანში.',429):e.code===400?bad('მეილი ან პაროლი არასწორია.',400):e}};
 const edge=x=>post('/functions/v1/safety-auth',x);
 const linkOf=r=>r.t?{...r,link:location.origin+location.pathname+'#t-'+r.t}:r;
-const api=async(a,x={})=>{if(a==='me'&&!ses.get())return{u:null};const go=async f=>a==='push'||a==='hist'?post('/rest/v1/rpc/safety_'+a,{p:x},await bearer(f)):post('/rest/v1/rpc/safety_api',{a,p:x},await bearer(f));try{return linkOf(await go())}catch(e){if(e.code===401&&ses.get())try{return linkOf(await go(true))}catch(e2){if(a==='me'&&e2.code===401)return{u:null};throw e2}if(a==='me'&&e.code===401)return{u:null};throw e}};
+const api=async(a,x={})=>{if(a==='me'&&!ses.get())return{u:null};const go=async f=>['push','hist','note','team'].includes(a)?post('/rest/v1/rpc/safety_'+a,{p:x},await bearer(f)):post('/rest/v1/rpc/safety_api',{a,p:x},await bearer(f));try{return linkOf(await go())}catch(e){if(e.code===401&&ses.get())try{return linkOf(await go(true))}catch(e2){if(a==='me'&&e2.code===401)return{u:null};throw e2}if(a==='me'&&e.code===401)return{u:null};throw e}};
 '''+net[j:]
 i=net.index('const getF=async');j=net.index('const saving=')
 net=net[:i]+'''let GD=null;const okT=/^(image\\/(png|jpeg|gif|webp)|application\\/pdf)$/,GF='/functions/v1/safety-drive';
@@ -26,7 +26,7 @@ const drv=async x=>post(GF,x,await bearer());
 async function autoBk(){if(!GD||GD.broken||!['admin','spec'].includes(ROLE)||GD.bk&&Date.now()-new Date(GD.bk)<20*36e5||!D.recs.length)return;try{await drv({a:'bk',co:D.cur});GD.bk=new Date().toISOString()}catch{}}
 let tdT=0;const tidyD=(w=4e3,n=0)=>{clearTimeout(tdT);if(!GD||GD.broken||!['admin','spec'].includes(ROLE))return;const c=D.cur;tdT=setTimeout(async()=>{if(D.cur!==c)return;try{const r=await drv({a:'tidy',co:c});if(D.cur===c&&n<30&&(r.busy||r.left>0))tidyD(r.busy?3e4:500,n+1)}catch{}},w)};
 '''+net[j:]
-net=sub(net,[(",dues:dues().map(x=>[isoD(x.d),x.t])",""),("ROLE=r.role;D.cur=id;","ROLE=r.role;GD=r.drive;D.cur=id;"),("if(ROLE!=='support')mig()}","if(ROLE!=='support'){mig();setTimeout(autoBk,4e3);tidyD(1500)}}"),("if(r.prev===SEQ)SEQ=r.seq;","if(all.some(([,j])=>/\"(files|after)\":\\[\\{/.test(j)))tidyD();if(r.prev===SEQ)SEQ=r.seq;")])
+net=sub(net,[(",dues:dues().map(x=>[isoD(x.d),x.t])",""),("ROLE=r.role;D.cur=id;","ROLE=r.role;GD=r.drive;D.cur=id;"),("if(!RO())mig()}","if(!RO()){mig();setTimeout(autoBk,4e3);tidyD(1500)}}"),("if(r.prev===SEQ)SEQ=r.seq;","if(all.some(([,j])=>/\"(files|after)\":\\[\\{/.test(j)))tidyD();if(r.prev===SEQ)SEQ=r.seq;")])
 i=ui.index('forgot:()=>auth(');j=ui.index('let au=')
 ui=ui[:i]+'''forgot:()=>auth('პაროლის აღდგენა',`<p class="lead">სთხოვე შენი კომპანიის ადმინს აღდგენის ბმული. თუ ადმინი თავად ხარ, მიმართე პროგრამის მთავარ ადმინს.</p><div>${B('au','უკან','login','p')}</div>`),
 reg:()=>auth('კომპანიის განაცხადი',`<p class="lead">მთავარი ადმინი განიხილავს და დაგიკავშირდება. შენ გახდები კომპანიის ადმინი და სხვებს თავად მოიწვევ.</p><div class="gr">${coMini()}${ME?.new||ME?'':inp('rn','შენი სახელი, გვარი')+inp('em','შენი მეილი','email')+inp('pw','პაროლი','password','მინიმუმ 10 სიმბოლო. თუ ანგარიში უკვე გაქვს, მისი პაროლი.','','autocomplete="new-password"')}</div><div class="row">${B('register','გაგზავნა','','add')}${B('au','უკან','login')}</div>`),
@@ -45,7 +45,7 @@ rx(r"\$\{ROLE==='worker'\?'':`<label class=\"ck\"><input type=\"checkbox\" data-
 rx(r"if\(c==='digest'\).*?\.catch\(fail\);","")
 ui=sub(ui,[("const dt=v=>v?fd(v)+' '+String(v).slice(11,16):'არასდროს';","const dt=v=>{if(!v)return'არასდროს';const d=new Date(v);return fd(isoD(d))+' '+p2(d.getHours())+':'+p2(d.getMinutes())};"),
 ("new Date(co().grant.replace(' ','T'))","new Date(co().grant)"),("esc(a.name+', '+a.email)+(+a.verified?'':' (მეილი დაუდასტურებელია)')","esc(a.name+', '+a.email)"),
-("+B('role','წვდომის გაუქმება',u.id+':')","+B('rlink','პაროლის აღდგენა',u.id)+B('role','წვდომის გაუქმება',u.id+':')"),
+
 ("+B('sst','შეჩერება',c.id+':off')","+(c.adm[0]&&c.adm[0].id!==ME.id?B('srlink','ადმინის პაროლი',c.adm[0].id):'')+B('sst','შეჩერება',c.id+':off')"),
 ("async uninv(h)","async rlink(u){linkD(await api('resetlink',{co:D.cur,u}),1)},async srlink(u){linkD(await api('s-reset',{u}),1)},async uninv(h)"),
 ("const AC={","const AC={'reset-link':'შექმნა პაროლის აღდგენის ბმული',"),("იწვევს","იწვევს") if 0 else ("მოვიწვიო მეილით","მოვიწვიო ბმულით"),
@@ -125,9 +125,10 @@ css+='''
 .ptbs b{background:#b80f27;color:#fff;border-radius:12px;padding:0 8px;font-size:14px}.pttb{border-collapse:collapse;width:100%}.pttb td,.pttb th{padding:8px;border-top:1px solid var(--line);text-align:center}.pttb td:first-child,.pttb th:first-child{text-align:start}.ptph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ptph figure{margin:0}.ptph img{width:100%;min-height:90px;background:var(--soft);border-radius:6px}.ptg .lay{display:block}.ptg nav{display:none}.ptg main{margin:auto}
 '''
 css+='\n.keep{display:block;border-left:6px solid #b80f27;border-radius:0}.keep .li{align-items:center}\n'
+css+='\n.tinf{max-height:none;margin:10px 0}.tinf p{margin:4px 0}.tx{border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:12px 0}.txr{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:8px 0}.txr:first-of-type{border-top:0}.txr input[type=date]{width:auto}.nts{border-top:1px solid var(--line);margin-top:24px}.nt{border-left:4px solid var(--blue);padding:4px 0 4px 12px;margin:12px 0}.nt.nd{border-color:var(--line);opacity:.75}.nr{margin-left:16px}.nt .ff input,.nts .ff textarea{flex:1 1 220px;width:auto}.vpx h2{margin-top:22px}\n'
 import json
 dic=json.load(open('i18n/dict.json'));RUR='const RUR='+json.dumps({k:v[1] for k,v in dic.items() if '{' not in k and ("'"+k+"'") in R(A+'rep.js')},ensure_ascii=False)+';\n'
-js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+RUR+R(A+'rep.js')+R(A+'ptw.js')+R(A+'keep.js')+R(A+'i18n.js')+ui
+js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+RUR+R(A+'rep.js')+R(A+'ptw.js')+R(A+'keep.js')+R(A+'team.js')+R(A+'i18n.js')+ui
 assert 'api.php' not in js, js[js.index('api.php')-100:][:200]
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 shutil.copy('privacy.html',D)

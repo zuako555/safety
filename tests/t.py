@@ -23,7 +23,7 @@ with P() as p:
     go(a,'instr');c(a,'new','instr');a.select_option('#f-kind','მტვირთავი');a.fill('#f-who','დ');a.locator('[name=f-staff]').first.check();a.set_input_files('input[data-c=file]','/home/claude/app/ph.png');a.wait_for_selector('#fl-files .file');c(a,'approve');a.wait_for_timeout(1000);a.reload();a.wait_for_timeout(1200);go(a,'instr');ck('approved persisted','დამტკიცებულია' in a.inner_text('#ls'))
     links={};go(a,'users');a.wait_for_timeout(500)
     for e,r in(('spec@t.ge','spec'),('gio@t.ge','worker')):
-        c(a,'inv');a.fill('#ie',e);a.select_option('#ir',r)
+        c(a,'inv');a.select_option('#ir',r);a.fill('#ie',e)
         if r=='worker':a.select_option('#is',index=1)
         c(a,'doinv');a.wait_for_selector('#lk');links[e]=a.input_value('#lk');c(a,'x');a.wait_for_timeout(500)
     sp=new();sp.goto(links['spec@t.ge']);sp.wait_for_selector('#rn');sp.fill('#rn','სპეც');sp.fill('#pw','specpassword1');c(sp,'accept');sp.wait_for_timeout(1300);ck('spec in',sp.evaluate('ROLE'),'spec')

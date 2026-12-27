@@ -35,6 +35,9 @@ with P() as p:
             try: E("([a,x])=>{if(document.querySelector('dialog[open]'))shut();return A[a](x,document.createElement('button'))}",[a,x]);w(150);scan('dlg '+a)
             except Exception as e: print('skip',a,str(e)[:80])
             E('shut()')
+        g.goto(U+'#users');w(700);E("()=>A.inv()")
+        for r in('com','dep','fire','view','worker','admin'): g.select_option('#ir',r);w(80);scan('inv '+r)
+        E('shut()');E("()=>A.tedit(US.users[0].id)");w(100);scan('tedit');E('shut()')
         E("()=>{SEL.add(recs('staff')[0].id);SEL.add(recs('staff')[1].id);location.hash='staff';draw()}");w(200);scan('sel');E("A.sasg()");scan('sasg');E('shut()')
         # stored values stay Georgian
         g.goto(U+'#brief/new');w(250);g.select_option('#f-kind',index=1);g.fill('#f-topic','T-'+lg);g.fill('#f-who','x');g.locator('[name=f-staff]').first.check();c('save');w(1300)

@@ -16,7 +16,7 @@ with P() as p:
     for n in('ტექნიკური','საწყობი'): S.fill('#ptdn',n);c(S,'ptda')
     d1,d2=E("PT.d.depts.map(x=>x.id)")
     def inv(n,r):
-        c(S,'ptinv');S.fill('#pi-n',n);S.select_option('#pi-r',r);c(S,'ptok');u=lk(S);c(S,'x');return u
+        E('A.ptinv()');S.wait_for_timeout(200);S.fill('#pi-n',n);S.select_option('#pi-r',r);c(S,'ptok');u=lk(S);c(S,'x');return u
     U1=inv('გიორგი','dep:'+d1);U2=inv('ირაკლი','fire');U3=inv('ნინო','com');U4=inv('მარიამ','dep:'+d2);S.screenshot(path='p_adm.png',full_page=True)
     def join(u,e):
         g=new();g.goto(u);g.wait_for_selector('#em');g.fill('#em',e);g.fill('#pw','password1234');c(g,'ptacc',w=2000);return g

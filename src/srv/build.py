@@ -12,7 +12,7 @@ def line(p):
     x=[i for i,l in enumerate(L) if l.startswith(p)];assert len(x)==1,(p,x);return x[0]
 for p in('const idb=','const openDb=','const bc=','let saving=','const save=','const getF='): L[line(p)]=''
 core='\n'.join(L)
-core=sub(core,[("const draw=()=>{","const drawApp=()=>{"),("ro=!!r.ok,sec","ro=!!r.ok||ROLE==='support',sec"),("ro?B('unlock','გახსნა ჩასასწორებლად')","r.ok&&ROLE!=='support'?B('unlock','გახსნა ჩასასწორებლად'):ro?''"),
+core=sub(core,[("const draw=()=>{","const drawApp=()=>{"),("ro=!!r.ok,sec","ro=!!r.ok||RO()||MED(m)&&noMed(),sec"),("ro?B('unlock','გახსნა ჩასასწორებლად')","r.ok&&!RO()&&mayOk(m)?B('unlock','გახსნა ჩასასწორებლად'):ro?''"),
 ("by:co().spec||co().dir||'პასუხისმგებელი პირი'","by:ME.name"),("||!(co().hide||{})[m]","||!(co().hide||{})[m]&&!(co().mods||[]).includes(m)"),
 ("['cos','set','bin'].map(k=>ni","SYS().map(k=>ni"),("k=D.ch>15||D.bk&&Date.now()-D.bk>7*DAY||!D.bk&&D.ch>5","k=false")])
 core=re.sub(r"(const lg=a=>r\.log\.push\(\{t:[^}]*?),a\}\)",r"\1,a:a+' · '+ME.name})",core);assert "ME.name})" in core
