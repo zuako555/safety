@@ -55,6 +55,15 @@ const tidy = async (co: string) => {
     return { left: d.n - d.files.length };
   } finally { await tdb({ do: "end", co }); }
 };
+// სრული ასლი: ჩანაწერებს ბაზა თვითონ აგროვებს. ორი ფაილი: თვის და კვირის დღის, რომ ერთმა ცუდმა დღემ ყველა ასლი ვერ გააფუჭოს.
+const DAYS = ["კვირა", "ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი"];
+const backup = async (co: string) => {
+  const d = await srv({ do: "get", co }), at = await access(d, co), body = new TextEncoder().encode(JSON.stringify(await rpc("safety_bk", { p: { co } }, "Bearer " + KEY, KEY))), t = new Date(Date.now() + 144e5), m = t.toISOString().slice(0, 7), w = t.getUTCDay();
+  for (const [k, n] of [["w" + w, DAYS[w]], [m, m]]) {
+    const old = d.bk[k]; let ok = false; if (old && await info(at, old)) ok = (await fetch(`${UP}/${old}?uploadType=media`, { method: "PATCH", headers: { Authorization: at, "Content-Type": "application/json" }, body })).ok;
+    await srv({ do: "bk", co, month: k, drive: ok ? old : await create(at, { name: `ჩანაწერების ასლი ${n}.json`, parents: [d.folder] }, "application/json", body) });
+  }
+};
 const TYPES = /^(image\/(png|jpeg|gif|webp)|application\/pdf)$/;
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -67,14 +76,16 @@ Deno.serve(async (req: Request) => {
       return new Response(r.body, { headers: { ...CORS, "Content-Type": TYPES.test(d.file.type) ? d.file.type : "application/octet-stream", "Content-Disposition": "attachment", "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store" } });
     }
     const co = q.get("co") || "";
-    if (q.has("up") || q.has("bk")) {
-      const id = q.get("up") || "", bk = q.has("bk"); if (+(req.headers.get("content-length") || 0) > 26214400) throw new E(413, "ფაილი 25 MB-ზე დიდია."); const c = await check(co, bk ? "bk" : "put", id), d = await srv({ do: "get", co }), body = new Uint8Array(await req.arrayBuffer()); if (body.length > 26214400) throw new E(413, "ფაილი 25 MB-ზე დიდია."); if (!body.length) throw new E(400, "ფაილი ცარიელია.");
+    if (q.has("up")) {
+      const id = q.get("up") || ""; if (+(req.headers.get("content-length") || 0) > 26214400) throw new E(413, "ფაილი 25 MB-ზე დიდია."); const c = await check(co, "put", id), d = await srv({ do: "get", co }), body = new Uint8Array(await req.arrayBuffer()); if (body.length > 26214400) throw new E(413, "ფაილი 25 MB-ზე დიდია."); if (!body.length) throw new E(400, "ფაილი ცარიელია.");
       const at = await access(d, co);
-      if (bk) { const m = new Date().toISOString().slice(0, 7), old = d.bk[m]; if (old) { const r = await fetch(`${UP}/${old}?uploadType=media`, { method: "PATCH", headers: { Authorization: at, "Content-Type": "application/json" }, body }); if (r.ok) { await srv({ do: "bk", co, month: m, drive: old }); return out(200, {}); } } await srv({ do: "bk", co, month: m, drive: await create(at, { name: `ჩანაწერების ასლი ${m}.json`, parents: [d.folder] }, "application/json", body) }); return out(200, {}); }
       const t = TYPES.test(req.headers.get("x-type") || "") ? req.headers.get("x-type")! : "application/octet-stream", name = (q.get("name") || "file").slice(0, 190);
       await srv({ do: "add", co, id, uid: c.uid, name, type: t, size: body.length, drive: await create(at, { name, parents: [d.folder] }, t, body) }); return out(200, { id });
     }
-    const b = await req.json(); if (b.a === "tidy") { await check(String(b.co || ""), "bk"); return out(200, await tidy(String(b.co))); }
+    const b = await req.json();
+    if (b.a === "cron") { let ok = 0, bad = 0; for (const c of await rpc("safety_bk", { p: { do: "list", k: String(b.k || "") } }, "Bearer " + KEY, KEY)) try { await backup(c); ok++; } catch (e) { bad++; console.error("backup", c, String(e).slice(0, 150)); } return out(200, { ok, bad }); }
+    if (b.a === "bk") { await check(String(b.co || ""), "bk"); await backup(String(b.co)); return out(200, {}); }
+    if (b.a === "tidy") { await check(String(b.co || ""), "bk"); return out(200, await tidy(String(b.co))); }
     const k = await check(String(b.co || ""), "admin");
     if (b.a === "url") return out(200, { url: "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: CID, redirect_uri: String(b.redirect), response_type: "code", scope: "openid email " + SCOPE, access_type: "offline", prompt: "consent", state: String(b.state) }) });
     if (b.a === "finish") {

@@ -14,7 +14,7 @@ const bearer=async force=>{let s=ses.get();if(!s)throw bad('შედი სი�
 const login=async(email,password)=>{try{ses.set(await post('/auth/v1/token?grant_type=password',{email:email.trim().toLowerCase(),password}))}catch(e){throw e.code===429?bad('ბევრი მცდელობა იყო. სცადე ცოტა ხანში.',429):e.code===400?bad('მეილი ან პაროლი არასწორია.',400):e}};
 const edge=x=>post('/functions/v1/safety-auth',x);
 const linkOf=r=>r.t?{...r,link:location.origin+location.pathname+'#t-'+r.t}:r;
-const api=async(a,x={})=>{if(a==='me'&&!ses.get())return{u:null};const go=async f=>post('/rest/v1/rpc/safety_api',{a,p:x},await bearer(f));try{return linkOf(await go())}catch(e){if(e.code===401&&ses.get())try{return linkOf(await go(true))}catch(e2){if(a==='me'&&e2.code===401)return{u:null};throw e2}if(a==='me'&&e.code===401)return{u:null};throw e}};
+const api=async(a,x={})=>{if(a==='me'&&!ses.get())return{u:null};const go=async f=>a==='push'||a==='hist'?post('/rest/v1/rpc/safety_'+a,{p:x},await bearer(f)):post('/rest/v1/rpc/safety_api',{a,p:x},await bearer(f));try{return linkOf(await go())}catch(e){if(e.code===401&&ses.get())try{return linkOf(await go(true))}catch(e2){if(a==='me'&&e2.code===401)return{u:null};throw e2}if(a==='me'&&e.code===401)return{u:null};throw e}};
 '''+net[j:]
 i=net.index('const getF=async');j=net.index('const saving=')
 net=net[:i]+'''let GD=null;const okT=/^(image\\/(png|jpeg|gif|webp)|application\\/pdf)$/,GF='/functions/v1/safety-drive';
@@ -23,7 +23,7 @@ const getF=async i=>{const r=await http(`${GF}?co=${D.cur}&id=${encodeURICompone
 const putD=async(q,f,t)=>{const r=await http(`${GF}?co=${D.cur}&${q}`,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Type':t,...await bearer()},body:f});if(!r.ok)throw await gerr(r)};
 const putF=async(i,f)=>{if(f.size>26214400)throw Error('ფაილი 25 MB-ზე დიდია.');const t=okT.test(f.type)?f.type:'application/octet-stream';await putD(`up=${i}&name=${encodeURIComponent(f.name||'file')}`,f,t);return{id:i,type:t,size:f.size}};
 const drv=async x=>post(GF,x,await bearer());
-async function autoBk(){if(!GD||GD.broken||!['admin','spec'].includes(ROLE)||GD.bk&&Date.now()-new Date(GD.bk)<20*36e5||!D.recs.length)return;try{await putD('bk=1',new Blob([JSON.stringify({app:'shromis-usafrtxoeba',v:1,at:Date.now(),d:{v:1,cos:[{id:D.cur,...JSON.parse(cdat(co()))}],recs:D.recs,cur:D.cur},files:[]})]),'application/json');GD.bk=new Date().toISOString()}catch{}}
+async function autoBk(){if(!GD||GD.broken||!['admin','spec'].includes(ROLE)||GD.bk&&Date.now()-new Date(GD.bk)<20*36e5||!D.recs.length)return;try{await drv({a:'bk',co:D.cur});GD.bk=new Date().toISOString()}catch{}}
 let tdT=0;const tidyD=(w=4e3,n=0)=>{clearTimeout(tdT);if(!GD||GD.broken||!['admin','spec'].includes(ROLE))return;const c=D.cur;tdT=setTimeout(async()=>{if(D.cur!==c)return;try{const r=await drv({a:'tidy',co:c});if(D.cur===c&&n<30&&(r.busy||r.left>0))tidyD(r.busy?3e4:500,n+1)}catch{}},w)};
 '''+net[j:]
 net=sub(net,[(",dues:dues().map(x=>[isoD(x.d),x.t])",""),("ROLE=r.role;D.cur=id;","ROLE=r.role;GD=r.drive;D.cur=id;"),("if(ROLE!=='support')mig()}","if(ROLE!=='support'){mig();setTimeout(autoBk,4e3);tidyD(1500)}}"),("if(r.prev===SEQ)SEQ=r.seq;","if(all.some(([,j])=>/\"(files|after)\":\\[\\{/.test(j)))tidyD();if(r.prev===SEQ)SEQ=r.seq;")])
@@ -124,9 +124,10 @@ css+='''
 .ptap li{display:flex;gap:8px;align-items:baseline;padding:2px 0}.ptap li::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);flex:none}.ptap .y::before{background:#1c8a4c;border-color:#1c8a4c}.ptap .n::before{background:#b80f27;border-color:#b80f27}.ptw{background:var(--yel);color:#10202f;padding:10px 14px;border-radius:6px}.ptn{background:#b80f27;color:#fff;padding:10px 14px;border-radius:6px;overflow-wrap:anywhere}
 .ptbs b{background:#b80f27;color:#fff;border-radius:12px;padding:0 8px;font-size:14px}.pttb{border-collapse:collapse;width:100%}.pttb td,.pttb th{padding:8px;border-top:1px solid var(--line);text-align:center}.pttb td:first-child,.pttb th:first-child{text-align:start}.ptph{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.ptph figure{margin:0}.ptph img{width:100%;min-height:90px;background:var(--soft);border-radius:6px}.ptg .lay{display:block}.ptg nav{display:none}.ptg main{margin:auto}
 '''
+css+='\n.keep{display:block;border-left:6px solid #b80f27;border-radius:0}.keep .li{align-items:center}\n'
 import json
 dic=json.load(open('i18n/dict.json'));RUR='const RUR='+json.dumps({k:v[1] for k,v in dic.items() if '{' not in k and ("'"+k+"'") in R(A+'rep.js')},ensure_ascii=False)+';\n'
-js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+RUR+R(A+'rep.js')+R(A+'ptw.js')+R(A+'i18n.js')+ui
+js='"use strict";\n'+data+R(A+'schema.js')+core+'\n'+net+R(A+'docs.js')+act+DX+R(A+'staff.js')+R(A+'flow.js')+R(A+'google.js')+RUR+R(A+'rep.js')+R(A+'ptw.js')+R(A+'keep.js')+R(A+'i18n.js')+ui
 assert 'api.php' not in js, js[js.index('api.php')-100:][:200]
 D='site';shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
 shutil.copy('privacy.html',D)
