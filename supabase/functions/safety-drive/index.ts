@@ -57,12 +57,18 @@ const tidy = async (co: string) => {
 };
 // სრული ასლი: ჩანაწერებს ბაზა თვითონ აგროვებს. ორი ფაილი: თვის და კვირის დღის, რომ ერთმა ცუდმა დღემ ყველა ასლი ვერ გააფუჭოს.
 const DAYS = ["კვირა", "ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი"];
+// ასლები ცალკე საქაღალდეში. თუ ვერ შეიქმნა, ასლი მაინც კომპანიის საქაღალდეში ჩაიწერება.
+const BKDIR = "სარეზერვო ასლები";
+const find = async (at: string, q: string) => { const r = await fetch(D3 + "?" + new URLSearchParams({ q: q + " and trashed=false", fields: "files(id)", orderBy: "createdTime", pageSize: "100" }), { headers: { Authorization: at } }); if (!r.ok) throw new E(502, "Google Drive დროებით არ პასუხობს."); return ((await r.json()).files as { id: string }[]).map((x) => x.id); };
 const backup = async (co: string) => {
   const d = await srv({ do: "get", co }), at = await access(d, co), body = new TextEncoder().encode(JSON.stringify(await rpc("safety_bk", { p: { co } }, "Bearer " + KEY, KEY))), t = new Date(Date.now() + 144e5), m = t.toISOString().slice(0, 7), w = t.getUTCDay();
+  const to: string = await find(at, `'${d.folder}' in parents and name='${BKDIR}' and mimeType='application/vnd.google-apps.folder'`).then((l) => l[0] || folder(at, BKDIR, d.folder)).catch((e) => { console.error("bkdir", co, String(e).slice(0, 150)); return d.folder; });
   for (const [k, n] of [["w" + w, DAYS[w]], [m, m]]) {
     const old = d.bk[k]; let ok = false; if (old && await info(at, old)) ok = (await fetch(`${UP}/${old}?uploadType=media`, { method: "PATCH", headers: { Authorization: at, "Content-Type": "application/json" }, body })).ok;
-    await srv({ do: "bk", co, month: k, drive: ok ? old : await create(at, { name: `ჩანაწერების ასლი ${n}.json`, parents: [d.folder] }, "application/json", body) });
+    await srv({ do: "bk", co, month: k, drive: ok ? old : await create(at, { name: `ჩანაწერების ასლი ${n}.json`, parents: [to] }, "application/json", body) });
   }
+  // ადრინდელი ასლები კომპანიის საქაღალდიდან იქვე გადადის; რაც მომხმარებელმა თვითონ გადაიტანა, ადგილზე რჩება
+  if (to !== d.folder) try { const own = new Set(Object.values(d.bk)); for (const id of await find(at, `'${d.folder}' in parents and mimeType='application/json'`)) if (own.has(id)) await move(at, id, to, d.folder); } catch (e) { console.error("bkmove", co, String(e).slice(0, 150)); }
 };
 const TYPES = /^(image\/(png|jpeg|gif|webp)|application\/pdf)$/;
 Deno.serve(async (req: Request) => {
